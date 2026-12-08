@@ -132,6 +132,7 @@ def auto_card(raw: dict, catalog: dict) -> dict:
         "attribut": [],  # fylls i av score_group
         "_varden": {"narvaro": raw["perioder"][0].get("narvaro") if raw.get("perioder") else None,
                     "aktivitet": aktivitet_value(raw.get("perioder", []))},
+        "_ra": raw["perioder"][0] if raw.get("perioder") else {},
         "sasonger": sasonger,
         "sasonger_not": "Motioner, frågor och interpellationer räknar dokument där personen står som författare eller medförfattare. Närvaro är andelen voteringar med ja, nej eller avstår.",
         "sasonger_kalla": [1],
@@ -147,6 +148,48 @@ ATTR = [
     ("faktasakerhet", "Faktasäkerhet", "Andel påståenden som etablerade faktagranskare bedömt som korrekta"),
     ("regelefterlevnad", "Regelefterlevnad", "beslut som visas just nu, viktade efter hur allvarliga de är"),
 ]
+
+
+def _plats(key: str, card: dict, members: list[dict]) -> tuple[int, int, bool]:
+    """Placering räknad uppifrån: 1 = högst värde. Lika värden delar placering."""
+    vals = [m.get("_varden", {}).get(key) for m in members]
+    vals = [v for v in vals if v is not None]
+    mine = card["_varden"][key]
+    return 1 + sum(v > mine for v in vals), len(vals), sum(v == mine for v in vals) > 1
+
+
+def _antal(n: int, en: str, flera: str) -> str:
+    return f"{n} {en if n == 1 else flera}"
+
+
+MANADER = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"]
+
+
+def datum_text(iso: str) -> str:
+    y, m, d = (int(x) for x in iso[:10].split("-"))
+    return f"{d} {MANADER[m - 1]} {y}"
+
+
+def forklaring(key: str, card: dict, members: list[dict]) -> str:
+    plats, n, delad = _plats(key, card, members)
+    ra = card.get("_ra", {})
+    period = f"sedan {datum_text(ra['from'])}" if ra.get("from") else "under pågående mandatperiod"
+    if key == "narvaro":
+        tot = sum((r.get("voteringar") or {}).get("totalt", 0) for r in (ra.get("riksmoten") or {}).values())
+        nar = sum((r.get("voteringar") or {}).get(k, 0) for r in (ra.get("riksmoten") or {}).values() for k in ("Ja", "Nej", "Avstår"))
+        fakta = (f"Röstade i {nar} av {tot} voteringar {period} ({round(card['_varden']['narvaro'] * 100)} procent)."
+                 if tot else f"Röstade i {round(card['_varden']['narvaro'] * 100)} procent av voteringarna {period}.")
+        if 0 < tot < 100:
+            fakta += " Underlaget är litet än så länge, så betyget kan ändras mycket."
+    else:
+        delar = [_antal(ra.get("anforanden") or 0, "anförande", "anföranden"),
+                 _antal(ra.get("motioner") or 0, "motion", "motioner"),
+                 _antal(ra.get("fragor") or 0, "skriftlig fråga", "skriftliga frågor"),
+                 _antal(ra.get("interpellationer") or 0, "interpellation", "interpellationer")]
+        fakta = (f"{period[0].upper() + period[1:]}: {', '.join(delar[:-1])} och {delar[-1]}. "
+                 "Varje slag räknas för sig och höga antal väger mindre, så bredd ger mer än många av samma sort.")
+    return (f"{fakta} Det är {'delad ' if delad else ''}plats {plats} av {n} bland de ledamöter som finns på sajten hittills. "
+            "Betyget visar placeringen på en skala från 1 (lägst i gruppen) till 99 (högst).")
 
 
 def score_group(cards: list[dict], catalog: dict) -> None:
@@ -178,7 +221,7 @@ def score_group(cards: list[dict], catalog: dict) -> None:
                     if b is None:
                         a.update(status="Väntar på jämförelse", orsak=f"Betyget räknas fram när minst {MIN_GRUPP} i rollgruppen har underlag.")
                     else:
-                        a.update(betyg=b, orsak=f"Placering bland {len(members)} {ROLLGRUPP_PLURAL['Ledamot']} under pågående mandatperiod. 50 är mitten.")
+                        a.update(betyg=b, orsak=forklaring(key, c, members))
                 elif key == "regelefterlevnad":
                     b = regel.get(iid)
                     if b is None:
@@ -246,6 +289,7 @@ def main() -> int:
     for iid, c in cards.items():
         c.pop("_varden", None)
         c.pop("_auto_attr", None)
+        c.pop("_ra", None)
         html = tpl.replace("__CARD_DATA__", embed(c)).replace("__KATALOG__", katalog_js)
         (SITE / "p" / f"{slug(iid)}.html").write_text(html, encoding="utf-8")
         P = c["person"]
