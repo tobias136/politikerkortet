@@ -1,0 +1,8 @@
+{
+  "beskrivning": "Nyhetsflöden som bevakas. Kontrollera adresserna och varje källas villkor. Flöden visar bara de senaste artiklarna, så kör bevakningen ofta, till exempel dagligen.",
+  "floden": [
+    {"namn": "SVT Nyheter", "adress": "https://www.svt.se/nyheter/rss.xml", "aktiv": true},
+    {"namn": "SVT Inrikes", "adress": "https://www.svt.se/nyheter/inrikes/rss.xml", "aktiv": true},
+    {"namn": "Sveriges Radio Ekot", "adress": "https://api.sr.se/api/rss/program/83", "aktiv": true}
+  ]
+}

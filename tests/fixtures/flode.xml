@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Påhittat flöde</title>
+<item><title>Testperson Ett kritiseras i påhittad nyhet</title><link>https://example.com/a</link><description>Testdata.</description><pubDate>Mon, 07 Dec 2026 10:00:00 +0100</pubDate></item>
+<item><title>Nyhet om något annat</title><link>https://example.com/b</link><description>Inget namn här.</description><pubDate>Mon, 07 Dec 2026 11:00:00 +0100</pubDate></item>
+</channel></rss>

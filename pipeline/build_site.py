@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""Bygger hela sajten i site/: startsidan, en profilsida per person och inställningsfilen.
+
+    python pipeline/build_site.py
+
+Indata:
+  data/riksdagen/<id>.json      grunddata från fetch_all.py
+  data/redaktionellt/<id>.json  granskat innehåll (beslut, händelser, prövade nyheter).
+                                En fil med "person" och "attribut" används som hel profil.
+  data/arendekatalog.json       vikter för beslut
+"""
+from __future__ import annotations
+
+import json
+import math
+import re
+import sys
+from datetime import date
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import score  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = ROOT / "site"
+TODAY = date.today().isoformat()
+
+PARTIER = {
+    "S": ("Socialdemokraterna", "#c8102e"), "M": ("Moderaterna", "#1b49dd"), "SD": ("Sverigedemokraterna", "#00529c"),
+    "C": ("Centerpartiet", "#00843d"), "V": ("Vänsterpartiet", "#b3001b"), "KD": ("Kristdemokraterna", "#00205b"),
+    "L": ("Liberalerna", "#005c99"), "MP": ("Miljöpartiet", "#3f7d20"), "-": ("Partilös", "#555555"),
+}
+ROLLGRUPP_PLURAL = {"Ledamot": "ledamöter", "Statsråd": "statsråd", "Talman": "talmän"}
+MIN_GRUPP = 2
+
+
+def read_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def embed(obj) -> str:
+    return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
+
+
+def year(s: str | None) -> str:
+    return (s or "")[:4]
+
+
+def active(u: dict) -> bool:
+    return not u.get("tom") or u["tom"][:10] >= TODAY
+
+
+def roll_of(person: dict) -> tuple[str, str]:
+    """(position, rollgrupp) utifrån pågående uppdrag."""
+    for u in person.get("uppdrag", []):
+        if u.get("typ") == "Departement" and active(u):
+            return (u.get("roll_kod") or "Statsråd"), "Statsråd"
+    for u in person.get("uppdrag", []):
+        if u.get("organ_kod") == "kam" and "talman" in (u.get("roll_kod") or "").lower() and active(u):
+            return u.get("roll_kod"), "Talman"
+    return "Riksdagsledamot", "Ledamot"
+
+
+def karriar(person: dict) -> list[dict]:
+    """Erfarenhet ur uppdragslistan: regering, kammaren och ordförandeposter i utskott."""
+    rows: dict[tuple, dict] = {}
+    for u in person.get("uppdrag", []):
+        typ, roll, organ = u.get("typ"), u.get("roll_kod") or "", u.get("organ_kod") or ""
+        if typ == "Departement":
+            titel, org = roll, "Regeringen"
+        elif typ == "kammaruppdrag" and organ == "kam" and roll in ("Riksdagsledamot", "Talman", "Förste vice talman", "Andre vice talman", "Tredje vice talman"):
+            titel, org = roll, "Sveriges riksdag"
+        elif typ == "uppdrag" and roll in ("Ordförande", "Vice ordförande") and organ not in ("kam",):
+            titel, org = roll, (u.get("uppgift") if isinstance(u.get("uppgift"), str) else "") or organ
+        else:
+            continue
+        key = (titel, org)
+        start, slut = year(u.get("from")), ("" if active(u) else year(u.get("tom")))
+        if key not in rows:
+            rows[key] = {"titel": titel, "org": org, "start": start, "slut": slut, "not": "", "kalla": [0]}
+            continue
+        r = rows[key]
+        r["start"] = min(x for x in (r["start"], start) if x) if (r["start"] or start) else ""
+        if r["slut"] != "":  # "" betyder pågående och vinner alltid
+            r["slut"] = "" if slut == "" else max(r["slut"], slut)
+    out = sorted(rows.values(), key=lambda r: (r["slut"] or "9999", r["start"]), reverse=True)
+    for r in out:
+        r["period"] = f'{r.pop("start")}–{r.pop("slut")}'
+    return out[:12]
+
+
+def aktivitet_value(perioder: list[dict]) -> float | None:
+    if not perioder:
+        return None
+    p = perioder[0]
+    parts = [p.get("anforanden") or 0, p.get("motioner") or 0, p.get("fragor") or 0, p.get("interpellationer") or 0]
+    return sum(math.log1p(min(x, 200)) for x in parts)  # tak och logaritm mot massproduktion
+
+
+def auto_card(raw: dict, catalog: dict) -> dict:
+    P = raw["person"]
+    iid = P["intressent_id"]
+    position, grupp = roll_of(P)
+    parti_kort = P.get("parti") or "-"
+    parti, farg = PARTIER.get(parti_kort, (parti_kort, "#555555"))
+    namn = P.get("namn") or iid
+    initialer = "".join(w[0] for w in namn.split()[:2]).upper()
+    riksdag_url = f"https://www.riksdagen.se/sv/ledamoter-och-partier/ledamot/_{iid}"
+    kallor = [
+        {"titel": f"Riksdagen: {namn} ({parti_kort}), ledamotssida", "url": riksdag_url},
+        {"titel": "Riksdagens öppna data: personlista", "url": f"https://data.riksdagen.se/personlista/?iid={iid}&utformat=json"},
+    ]
+    sasonger = []
+    for p in raw.get("perioder", []):
+        n = p.get("narvaro")
+        sasonger.append({"period": p["period"], "roll": position if p is raw["perioder"][0] else "Riksdagsledamot",
+                         "motioner": p.get("motioner"), "fragor": p.get("fragor"), "interpellationer": p.get("interpellationer"),
+                         "anforanden": p.get("anforanden"), "narvaro": f"{round(n * 100)} %" if n is not None else None})
+    if grupp == "Statsråd":
+        for s in sasonger[:1]:
+            s["ej_tillamplig"] = not any(s.get(k) for k in ("motioner", "fragor", "interpellationer", "anforanden"))
+    ingress = {"Statsråd": f"{position.lower()} och företräder {parti}", "Talman": f"{position.lower()} i riksdagen"}.get(
+        grupp, f"riksdagsledamot för {parti} från {P.get('valkrets') or 'okänd valkrets'}")
+    return {
+        "meta": {"hamtat": raw.get("hamtat", TODAY), "status": "Prototyp. Inte granskad av ansvarig utgivare.",
+                 "rollgrupp": grupp, "rollgrupp_antal": 0, "rollgrupp_plural": ROLLGRUPP_PLURAL.get(grupp, grupp.lower()),
+                 "kommentar_not": "Politikern har inte kontaktats.", "granskad": False},
+        "person": {"namn": namn, "initialer": initialer, "intressent_id": iid, "parti": parti, "parti_kort": parti_kort,
+                   "partifarg": farg, "valkrets": P.get("valkrets") or "", "titel": "", "fodd_ar": P.get("fodd_ar") or "",
+                   "position": position, "rubrik": f"{position}, {parti}", "ingress_roll": ingress,
+                   "kalla": riksdag_url, "bild_url": P.get("bild_url")},
+        "attribut": [],  # fylls i av score_group
+        "_varden": {"narvaro": raw["perioder"][0].get("narvaro") if raw.get("perioder") else None,
+                    "aktivitet": aktivitet_value(raw.get("perioder", []))},
+        "sasonger": sasonger,
+        "sasonger_not": "Motioner, frågor och interpellationer räknar dokument där personen står som författare eller medförfattare. Närvaro är andelen voteringar med ja, nej eller avstår.",
+        "sasonger_kalla": [1],
+        "karriar": karriar(P), "arenden": [], "utan_anmarkning": [], "tidslinje": [], "uppdrag": [], "provningslogg": [],
+        "kallor": kallor,
+    }
+
+
+ATTR = [
+    ("narvaro", "Närvaro", "Andel voteringar i riksdagen där ledamoten röstat"),
+    ("aktivitet", "Aktivitet", "Anföranden, motioner, skriftliga frågor och interpellationer i riksdagen"),
+    ("transparens", "Transparens", "Anmälan av ekonomiska intressen och gåvor i tid"),
+    ("faktasakerhet", "Faktasäkerhet", "Andel påståenden som etablerade faktagranskare bedömt som korrekta"),
+    ("regelefterlevnad", "Regelefterlevnad", "beslut som visas just nu, viktade efter hur allvarliga de är"),
+]
+
+
+def score_group(cards: list[dict], catalog: dict) -> None:
+    """Räknar percentilbetyg inom varje rollgrupp och fyller i attributen."""
+    groups: dict[str, list[dict]] = {}
+    for c in cards:
+        groups.setdefault(c["meta"]["rollgrupp"], []).append(c)
+    for grupp, members in groups.items():
+        for c in members:
+            c["meta"]["rollgrupp_antal"] = max(len(members), c["meta"].get("rollgrupp_antal") or 0)
+        measurable = grupp == "Ledamot" and len(members) >= MIN_GRUPP
+        scores = {}
+        for key in ("narvaro", "aktivitet"):
+            vals = {c["person"]["intressent_id"]: c.get("_varden", {}).get(key) for c in members}
+            scores[key] = score.percentile_scores(vals) if measurable else {}
+        all_reviewed = all(c["meta"].get("granskad") for c in members)
+        regel = score.regelefterlevnad({c["person"]["intressent_id"]: c["arenden"] for c in members}, catalog) if all_reviewed and len(members) >= MIN_GRUPP else {}
+        for c in members:
+            if c.get("attribut") and not c.get("_auto_attr"):
+                continue  # redaktionell profil med egna attribut
+            iid = c["person"]["intressent_id"]
+            out = []
+            for key, namn, mater in ATTR:
+                a = {"id": key, "namn": namn, "underlag": mater, "betyg": None}
+                if key in ("narvaro", "aktivitet") and grupp == "Statsråd":
+                    a.update(status="Mäts inte för statsråd", orsak="Statsråd röstar inte i riksdagen och skriver inte motioner. En ersättare har deras plats i kammaren.")
+                elif key in ("narvaro", "aktivitet"):
+                    b = scores[key].get(iid)
+                    if b is None:
+                        a.update(status="Väntar på jämförelse", orsak=f"Betyget räknas fram när minst {MIN_GRUPP} i rollgruppen har underlag.")
+                    else:
+                        a.update(betyg=b, orsak=f"Placering bland {len(members)} {ROLLGRUPP_PLURAL['Ledamot']} under pågående mandatperiod. 50 är mitten.")
+                elif key == "regelefterlevnad":
+                    b = regel.get(iid)
+                    if b is None:
+                        a.update(status="Väntar på jämförelse", orsak="Räknas fram när alla i rollgruppen är redaktionellt granskade.")
+                    else:
+                        a.update(betyg=b, orsak="Placering inom rollgruppen. Färre och lindrigare beslut ger högre betyg.")
+                else:
+                    a.update(status="Inte inläst ännu", orsak="Källan är inte kopplad i prototypen.")
+                out.append(a)
+            c["attribut"] = out
+            c["_auto_attr"] = True
+
+
+def merge_editorial(card: dict, ed: dict) -> dict:
+    """Lägger in granskat innehåll. En fullständig redaktionell profil vinner över automatiska fält."""
+    if "person" in ed and "attribut" in ed:
+        full = dict(ed)
+        full["person"] = {**ed["person"], "bild_url": card["person"].get("bild_url") or ed["person"].get("bild_url")}
+        full["meta"] = {**card["meta"], **ed["meta"], "granskad": True}
+        full["meta"].setdefault("rollgrupp_plural", ROLLGRUPP_PLURAL.get(full["meta"].get("rollgrupp"), "personer"))
+        # Fyll i anföranden och närvaro från API:et där den redaktionella filen saknar dem
+        fetched = {s["period"]: s for s in card.get("sasonger", [])}
+        for s in full.get("sasonger", []):
+            f = fetched.get(s["period"])
+            if f and not s.get("ej_tillamplig"):
+                for k in ("anforanden", "narvaro"):
+                    if s.get(k) is None:
+                        s[k] = f.get(k)
+        return full
+    out = dict(card)
+    offset = len(out["kallor"])
+    out["kallor"] = out["kallor"] + ed.get("kallor", [])
+    shift = lambda items: [{**x, "kalla": [i + offset for i in x.get("kalla", [])]} for x in items]  # noqa: E731
+    for k in ("arenden", "utan_anmarkning", "tidslinje", "uppdrag", "provningslogg"):
+        out[k] = shift(ed.get(k, []))
+    out["meta"] = {**out["meta"], "granskad": bool(ed.get("granskad", True))}
+    return out
+
+
+def slug(s: str) -> str:
+    return re.sub(r"[^0-9A-Za-z]", "", s)
+
+
+def main() -> int:
+    catalog = read_json(ROOT / "data" / "arendekatalog.json")
+    cards: dict[str, dict] = {}
+    for f in sorted((ROOT / "data" / "riksdagen").glob("*.json")):
+        raw = read_json(f)
+        cards[raw["person"]["intressent_id"]] = auto_card(raw, catalog)
+    editorial = {f.stem: read_json(f) for f in sorted((ROOT / "data" / "redaktionellt").glob("*.json"))}
+    for iid, ed in editorial.items():
+        base = cards.get(iid)
+        if base is None and "person" not in ed:
+            print(f"Hoppar över {iid}: redaktionell fil utan grunddata", file=sys.stderr)
+            continue
+        base = base or {"person": {}, "meta": {}, "sasonger": [], "kallor": []}
+        cards[iid] = merge_editorial(base, ed)
+
+    score_group(list(cards.values()), catalog)
+
+    tpl = (ROOT / "templates" / "profil.html").read_text(encoding="utf-8")
+    katalog_js = embed(catalog)
+    (SITE / "p").mkdir(parents=True, exist_ok=True)
+    index = []
+    for iid, c in cards.items():
+        c.pop("_varden", None)
+        c.pop("_auto_attr", None)
+        html = tpl.replace("__CARD_DATA__", embed(c)).replace("__KATALOG__", katalog_js)
+        (SITE / "p" / f"{slug(iid)}.html").write_text(html, encoding="utf-8")
+        P = c["person"]
+        index.append({"id": slug(iid), "namn": P["namn"], "initialer": P.get("initialer", ""), "parti": P.get("parti", ""),
+                      "parti_kort": P.get("parti_kort", ""), "farg": P.get("partifarg", "#555"), "valkrets": P.get("valkrets", ""),
+                      "position": P.get("position", ""), "rollgrupp": c["meta"].get("rollgrupp", ""), "bild_url": P.get("bild_url"),
+                      "granskad": bool(c["meta"].get("granskad")),
+                      "beslut": sum(1 for a in c.get("arenden", []) if catalog_weight(catalog, a) > 0),
+                      "handelser": len(c.get("tidslinje", []))})
+    index.sort(key=lambda r: (r["namn"].split()[-1], r["namn"]))
+    idx = (ROOT / "templates" / "index.html").read_text(encoding="utf-8").replace("__INDEX_DATA__", embed({"hamtat": TODAY, "personer": index}))
+    (SITE / "index.html").write_text(idx, encoding="utf-8")
+    settings = SITE / "settings.js"
+    if not settings.exists():
+        settings.write_text(SETTINGS_DEFAULT, encoding="utf-8")
+    print(f"Byggde {len(cards)} profiler och startsidan i {SITE}")
+    return 0
+
+
+def catalog_weight(catalog: dict, a: dict) -> int:
+    t = {x["id"]: x for x in catalog["typer"]}.get(a.get("typ"), {})
+    return t.get("vikt", 0)
+
+
+SETTINGS_DEFAULT = """// Gemensamma inställningar för hela sajten. Ändra med: python pipeline/admin.py portratt av|pa
+window.PK_SETTINGS = {
+  visaPortratt: true
+};
+"""
+
+if __name__ == "__main__":
+    raise SystemExit(main())

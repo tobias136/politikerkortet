@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Politikerkortet</title>
+<meta name="claude:search" content="Startsida för en katalog över svenska riksdagsledamöter och statsråd. Besökaren söker på namn och filtrerar på parti, roll och valkrets, och varje rad leder till en profilsida med källor. Liknar en personalkatalog eller ett offentligt register.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Serif:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE civic reference register, formal and plain
+   IDEA a public register of elected representatives, one row per person
+   PICTURE the filterable list itself, with portrait or initials in party colour
+   COLOUR cool white ground, white panels, party colours only on portraits, one blue for links
+   TYPE IBM Plex Serif 700 headings + IBM Plex Sans 17px text
+   LAYOUT laptop: filters in one row above a two-column list; phone: filters stacked, one column */
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#0d1117);--card:light-dark(#ffffff,#161c24);--ink:light-dark(#14181d,#e8edf3);--mut:light-dark(#59616c,#a6afba);--line:light-dark(#dfe2e6,#2a323d);--link:light-dark(#1d4ed8,#93b4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"IBM Plex Serif",Georgia,serif;font-weight:700;line-height:1.15;margin:0;text-wrap:balance}
+a{color:var(--link)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{background:var(--card);border-bottom:1px solid var(--line)}
+.bar .in{max-width:1120px;margin:0 auto;padding:12px max(16px,3vw);display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline}
+.brand{font-family:"IBM Plex Serif",Georgia,serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.bar p{margin:0;color:var(--mut);font-size:15px}
+.wrap{max-width:1120px;margin:0 auto;padding:24px max(16px,3vw) 48px}
+.intro h1{font-size:clamp(30px,4vw,40px);padding-bottom:8px;border-bottom:1px solid var(--line)}
+.intro p{color:var(--mut);margin:10px 0 0;max-width:66ch}
+.filters{display:grid;gap:12px;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));margin:22px 0 10px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:3px}
+@media(max-width:760px){.filters{grid-template-columns:minmax(0,1fr)}}
+.filters label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
+.filters input,.filters select{font:16px "IBM Plex Sans",sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:2px;background:var(--bg);color:var(--ink)}
+.filters input:focus-visible,.filters select:focus-visible{outline:3px solid var(--link);outline-offset:1px}
+.check{grid-column:1/-1;display:flex!important;align-items:center;gap:8px;font-weight:400!important;color:var(--ink)!important}
+.check input{min-height:auto;width:18px;height:18px}
+.count{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--mut);font-size:15px;margin:0 0 10px}
+.count button{font:600 15px "IBM Plex Sans",sans-serif;background:none;border:0;color:var(--link);cursor:pointer;min-height:44px}
+</style>
+<header class="bar"><div class="in"><a class="brand" href="index.html">Politikerkortet</a><p>Profiler över riksdagens ledamöter och statsråd, med källor till varje uppgift.</p></div></header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Alla politiker</h1>
+    <p id="intro">Sök på namn eller filtrera på parti, roll och valkrets. Varje profil är uppbyggd på samma sätt och visar varifrån uppgifterna kommer.</p>
+  </section>
+
+  <form class="filters" id="filters" role="search" aria-label="Filtrera politiker">
+    <label for="q">Namn<input id="q" type="search" placeholder="Till exempel Andersson" autocomplete="off"></label>
+    <label for="parti">Parti<select id="parti"><option value="">Alla partier</option></select></label>
+    <label for="roll">Roll<select id="roll"><option value="">Alla roller</option></select></label>
+    <label for="valkrets">Valkrets<select id="valkrets"><option value="">Alla valkretsar</option></select></label>
+    <label class="check" for="granskad"><input id="granskad" type="checkbox"> Visa bara profiler som är redaktionellt granskade</label>
+  </form>
+  <p class="count"><span id="count" aria-live="polite"></span><button type="button" id="reset">Rensa filter</button></p>
+
+<style>
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.row a{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:3px;color:var(--ink);text-decoration:none;min-height:88px}
+.row a:hover{border-color:var(--link)}
+.row a:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.av{width:64px;height:64px;border-radius:3px;display:grid;place-items:center;color:#fff;font:700 22px "IBM Plex Serif",serif;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.nm{font-weight:700;font-size:18px;line-height:1.25}
+.sub{color:var(--mut);font-size:15px;line-height:1.4}
+.st{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;padding:1px 7px;border:1px solid var(--mut);border-radius:2px;color:var(--mut)}
+.st.g{border-color:var(--ink);color:var(--ink)}
+.empty{padding:24px;background:var(--card);border:1px solid var(--line);border-radius:3px}
+.foot{margin-top:28px;color:var(--mut);font-size:15px}
+</style>
+  <ul class="list" id="list"></ul>
+  <p class="foot" id="foot"></p>
+</main>
+
+<script src="settings.js"></script>
+<script type="application/json" id="index-data">__INDEX_DATA__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('index-data').textContent);
+const S=window.PK_SETTINGS||{visaPortratt:true};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=D.personer;
+const uniq=f=>[...new Set(P.map(f).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'sv'));
+const fill=(id,vals,label=v=>v)=>{$(id).insertAdjacentHTML('beforeend',vals.map(v=>`<option value="${esc(v)}">${esc(label(v))}</option>`).join(''))};
+const partyName=Object.fromEntries(P.map(p=>[p.parti_kort,p.parti]));
+fill('parti',uniq(p=>p.parti_kort),k=>`${partyName[k]} (${k})`);
+fill('roll',uniq(p=>p.position));
+fill('valkrets',uniq(p=>p.valkrets));
+const norm=s=>s.toLocaleLowerCase('sv').normalize('NFD').replace(/[̀-ͯ]/g,'');
+let saved={};try{saved=JSON.parse(localStorage.getItem('pk-filter')||'{}')}catch(e){}
+for(const k of ['q','parti','roll','valkrets']) if(saved[k]) $(k).value=saved[k];
+$('granskad').checked=!!saved.granskad;
+
+const render=()=>{
+  const q=norm($('q').value.trim()),pa=$('parti').value,ro=$('roll').value,vk=$('valkrets').value,gr=$('granskad').checked;
+  try{localStorage.setItem('pk-filter',JSON.stringify({q:$('q').value,parti:pa,roll:ro,valkrets:vk,granskad:gr}))}catch(e){}
+  const hits=P.filter(p=>(!q||norm(p.namn).includes(q))&&(!pa||p.parti_kort===pa)&&(!ro||p.position===ro)&&(!vk||p.valkrets===vk)&&(!gr||p.granskad));
+  $('count').textContent=`${hits.length} av ${P.length} politiker`;
+  $('list').innerHTML=hits.length?hits.map(p=>{
+    const img=S.visaPortratt!==false&&p.bild_url?`<img src="${esc(p.bild_url)}" alt="" onerror="this.remove()">`:'';
+    return `<li class="row"><a href="p/${esc(p.id)}.html"><span class="av" style="background:${esc(p.farg)}">${img||esc(p.initialer)}</span><span><span class="nm">${esc(p.namn)}</span><br><span class="sub">${esc(p.position)} · ${esc(p.parti)} (${esc(p.parti_kort)})${p.valkrets?' · '+esc(p.valkrets):''}</span><br><span class="st${p.granskad?' g':''}">${p.granskad?'Granskad':'Endast riksdagsdata'}</span></span></a></li>`}).join('')
+    :`<li class="empty">Ingen politiker matchar filtren. <button type="button" id="reset2" style="font:inherit;color:var(--link);background:none;border:0;cursor:pointer;text-decoration:underline">Rensa filter</button></li>`;
+  $('reset2')?.addEventListener('click',reset);
+};
+const reset=()=>{for(const k of ['q','parti','roll','valkrets'])$(k).value='';$('granskad').checked=false;render();$('q').focus()};
+$('filters').addEventListener('input',render);
+$('filters').addEventListener('submit',e=>e.preventDefault());
+$('reset').addEventListener('click',reset);
+const nG=P.filter(p=>p.granskad).length;
+$('foot').textContent=`${nG} av ${P.length} profiler är redaktionellt granskade. Övriga visar bara uppgifter från riksdagens öppna data. Uppdaterad ${D.hamtat}. Källa för riksdagsdata: Sveriges riksdag.`;
+if(P.length<10)$('intro').textContent+=' I den här förhandsvisningen finns bara de profiler som har byggts hittills. Resten fylls i när byggskriptet körs mot riksdagens öppna data.';
+render();
+}
+</script>
+</body>
+</html>

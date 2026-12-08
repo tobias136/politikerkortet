@@ -1,0 +1,13 @@
+{
+  "version": "0.2",
+  "beskrivning": "Ärendekatalog för attributet Regelefterlevnad. Bara ärenden som en domstol eller myndighet har avgjort. Vikt summeras för ärenden som fortfarande visas.",
+  "typer": [
+    {"id": "ekreg_sen", "namn": "Anmälan till ekonomiska registret efter fristen eller ofullständig", "vikt": 2, "visas_ar": 2},
+    {"id": "aterbetalning", "namn": "Återbetalningskrav för ersättning, t.ex. resor eller bostad", "vikt": 5, "visas_ar": 5},
+    {"id": "ku_brist", "namn": "Kritik eller konstaterad brist i KU:s granskningsbetänkande", "vikt": 5, "visas_ar": 5},
+    {"id": "ku_allvarlig", "namn": "Kritik som KU kallar allvarlig", "vikt": 10, "visas_ar": 5},
+    {"id": "ku_uttalande", "namn": "Uttalande i KU:s granskningsbetänkande utan kritik", "vikt": 0, "visas_ar": 5},
+    {"id": "dom_uppdrag", "namn": "Lagakraftvunnen dom för brott kopplat till uppdraget", "vikt": 10, "visas_ar": 10},
+    {"id": "dom_ovrigt", "namn": "Lagakraftvunnen dom för annat brott med fängelse i straffskalan", "vikt": 5, "visas_ar": 5}
+  ]
+}
