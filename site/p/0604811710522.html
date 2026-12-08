@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Politikerkortet: Ulf Kristersson</title>
+<meta name="claude:search" content="Prototyp av en offentlig profilsida för en svensk politiker, med omslagsbild, porträtt, rubrik och fasta avsnitt: sammanfattning, faktaruta med klickbara siffror, bedömning, erfarenhet, riksdagsarbete, beslut från myndigheter, händelser och prövade nyheter. Liknar en yrkesprofil på ett professionellt nätverk. Källan står vid varje uppgift.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Serif:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE civic reference profile, calm and factual, no sports or game language
+   IDEA a public profile page: cover, portrait, headline, then the same sections for every politician
+   PICTURE cover band in the party colour with the riksdag chamber drawn as 349 seats, portrait overlapping it
+   COLOUR warm white ground, white panels, party colour on the cover only, one blue for links
+   TYPE IBM Plex Serif 700 headings + IBM Plex Sans 17px text, square corners
+   LAYOUT laptop: section column with a sticky fact box on the right; phone: profile, summary, fact box, sections */
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#0d1117);--card:light-dark(#ffffff,#161c24);--ink:light-dark(#14181d,#e8edf3);--mut:light-dark(#59616c,#a6afba);--line:light-dark(#e3e1dc,#2a323d);--soft:light-dark(#f3f2ef,#1c232d);--link:light-dark(#1d4ed8,#93b4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link);text-underline-offset:2px}
+h1,h2,h3{font-family:"IBM Plex Serif",Georgia,serif;line-height:1.15;text-wrap:balance;margin:0}
+p{max-width:66ch}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.bar .in{max-width:1120px;margin:0 auto;padding:10px max(16px,3vw);display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
+.brand{color:var(--ink);text-decoration:none;font-family:"IBM Plex Serif",Georgia,serif;font-weight:700;font-size:18px;margin-right:8px}
+.bar nav{display:flex;flex-wrap:wrap;gap:2px 16px}
+.bar nav a{color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;padding:6px 0}
+.bar nav a:hover,.bar nav a:focus-visible{color:var(--link);text-decoration:underline}
+@media(max-width:700px){.bar{position:static}}
+</style>
+<header class="bar"><div class="in">
+  <a class="brand" href="../index.html">Politikerkortet</a>
+  <nav aria-label="Avsnitt"><a href="../index.html">Alla politiker</a><a href="../partier.html">Partier</a><a href="#om">Sammanfattning</a><a href="#fakta">Faktaruta</a><a href="#bedomning">Bedömning</a><a href="#erfarenhet">Erfarenhet</a><a href="#riksdagsarbete">Riksdagsarbete</a><a href="#beslut">Beslut</a><a href="#handelser">Händelser</a><a href="#provat">Prövade nyheter</a><a href="#uppdrag">Uppdrag</a><a href="#kallor">Källor</a></nav>
+</div></header>
+
+<style>
+.page{max-width:1120px;margin:0 auto;padding:18px max(16px,3vw) 48px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.page{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.page>*{grid-column:1}.page>.fact{grid-column:2;grid-row:1/span 14;position:sticky;top:76px}}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:22px clamp(18px,3vw,28px)}
+.pc>h2{font-size:26px;font-weight:700;margin-bottom:6px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.lead{color:var(--mut);margin:0 0 14px;font-size:16px}
+.head{padding:0;overflow:hidden}
+.cover{position:relative;height:clamp(120px,16vw,170px);background:color-mix(in srgb,var(--p) 82%,#0b1020)}
+.cover svg{position:absolute;right:4%;bottom:0;height:92%;width:auto;max-width:70%}
+.who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;padding:0 clamp(18px,3vw,28px) 22px}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
+.avatar{overflow:hidden;position:relative;z-index:1;width:clamp(104px,14vw,140px);aspect-ratio:1;border-radius:3px;margin-top:calc(clamp(104px,14vw,140px) / -2);border:5px solid var(--card);background:var(--p);display:grid;place-items:center;color:#fff;font-weight:700;font-family:"IBM Plex Serif",serif;font-size:clamp(34px,4.5vw,46px);grid-row:1/span 2}
+.who h1{font-size:clamp(30px,4.2vw,42px);font-weight:700;margin-top:12px}
+.headline{margin:4px 0 0;font-size:19px}
+.loc{margin:4px 0 0;color:var(--mut);font-size:16px}
+.loc a{white-space:nowrap}
+@media(max-width:560px){.who{grid-template-columns:minmax(0,1fr)}.avatar{grid-row:auto}.who h1{margin-top:4px}}
+.status{margin:0;padding:10px clamp(18px,3vw,28px);background:var(--soft);border-top:1px solid var(--line);font-size:15px;max-width:none}
+#om p{font-size:19px;line-height:1.55;margin:0 0 10px}
+</style>
+<main class="page">
+<section class="pc head" id="profil" aria-label="Profil">
+  <div class="cover"><svg id="chamber" viewBox="0 0 420 220" aria-hidden="true"></svg></div>
+  <div class="who">
+    <div class="avatar" id="avatar"><span id="ini" aria-hidden="true"></span></div>
+    <h1 id="name">Ulf Kristersson</h1>
+    <div><p class="headline" id="headline"></p><p class="loc" id="loc"></p></div>
+  </div>
+  <p class="status" id="status">Prototyp. Inte granskad av ansvarig utgivare.</p>
+</section>
+
+<section class="pc" id="om"><h2>Sammanfattning</h2><div id="s-text"></div></section>
+
+<style>
+.fact h2{font-size:26px;font-weight:700;margin-bottom:8px}
+.ft{width:100%;border-collapse:collapse;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);font-size:16px}
+.ft th,.ft td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ft th{font-weight:600;width:52%}
+.ft tr.k th,.ft tr.k td{border-bottom:2px solid var(--ink)}
+.ft a{color:var(--ink);text-decoration-color:color-mix(in srgb,var(--link) 60%,transparent);text-decoration-thickness:1.5px}
+.ft a:hover,.ft a:focus-visible{color:var(--link)}
+.ft td{font-variant-numeric:tabular-nums}
+.ft td>a,.ft td>span{font-weight:700}
+.ft small{display:block;color:var(--mut);font-size:14px;font-weight:400}
+.ft small a{color:var(--mut)}
+.terms{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.terms li{font-size:15px;color:var(--mut)}
+.terms b{color:var(--ink)}
+</style>
+<aside class="pc fact" id="fakta" aria-label="Faktaruta">
+  <h2>Faktaruta</h2>
+  <table class="ft"><tbody id="fact"></tbody></table>
+  <h3 class="sub" style="font-size:17px;font-weight:600;margin-top:16px">Ord att känna till</h3>
+  <ul class="terms">
+    <li><b>Beslut:</b> avgörande från domstol eller myndighet. Kan påverka betyget.</li>
+    <li><b>Händelse:</b> belagd händelse utan sådant avgörande. Påverkar inte betyget.</li>
+    <li><b>Konstitutionsutskottet (KU):</b> riksdagens utskott som granskar regeringen.</li>
+  </ul>
+</aside>
+
+<style>
+.attrs{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.attrs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.attrs b{font-size:17px}
+.attrs .u{color:var(--mut);font-size:15px}
+.attrs .why{grid-column:1/-1;font-size:15px;color:var(--mut)}
+.pill{align-self:start;font-size:14px;font-weight:600;padding:3px 9px;border-radius:2px;border:1px solid var(--mut);color:var(--mut);white-space:nowrap}
+.score{font-size:30px;font-weight:700}
+.exp{list-style:none;margin:0;padding:0}
+.exp li{position:relative;padding:0 0 18px 26px}
+.exp li::before{content:"";position:absolute;left:5px;top:8px;width:11px;height:11px;background:var(--p);box-shadow:0 0 0 3px var(--card)}
+.exp li::after{content:"";position:absolute;left:10px;top:20px;bottom:0;width:1px;background:var(--line)}
+.exp li:last-child::after{display:none}
+.exp h3{font-size:17px;font-weight:600}
+.exp .org{margin:0;font-size:16px}
+.exp .per{margin:0;color:var(--mut);font-size:15px}
+.exp .not{margin:4px 0 0;font-size:15px}
+.stats{width:100%;border-collapse:collapse;font-size:15px}
+.stats th,.stats td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+.stats th{font-weight:600;color:var(--mut);font-size:14px;line-height:1.3}
+.stats th:first-child,.stats td:first-child{text-align:left}
+.stats td:first-child small{display:block;color:var(--mut);font-size:14px}
+.stats .na{color:var(--mut);text-align:left}
+.fine{font-size:15px;color:var(--mut);margin:10px 0 0}
+@media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9.5em;text-align:left!important}.stack td::before{content:attr(data-l);float:inline-start;width:9em;margin-inline-start:-9.5em;color:var(--mut);font-size:14px}}
+</style>
+<section class="pc" id="bedomning">
+  <h2>Bedömning</h2>
+  <p class="lead" id="g-lead"></p>
+  <p class="lead">Ett område kan sakna betyg av tre skäl: det <b>mäts inte</b> för personens roll, källan är <b>inte inläst ännu</b>, eller betyget <b>väntar på jämförelse</b> med resten av rollgruppen. Inget av dem är ett omdöme.</p>
+  <ul class="attrs" id="attrs"></ul>
+</section>
+
+<section class="pc" id="erfarenhet">
+  <h2>Erfarenhet</h2>
+  <ol class="exp" id="exp"></ol>
+</section>
+
+<section class="pc" id="riksdagsarbete">
+  <h2>Riksdagsarbete</h2>
+  <p class="lead" id="rk-lead">Per mandatperiod.</p>
+  <div class="scroll"><table class="stats stack"><thead><tr><th>Mandatperiod</th><th>Motioner</th><th>Skriftliga frågor</th><th>Interpellationer</th><th>Anföranden</th><th>Närvaro i voteringar</th></tr></thead><tbody id="stats"></tbody></table></div>
+  <p class="fine" id="stats-note"></p>
+</section>
+
+<style>
+.items{display:grid;gap:12px}
+.item{border:1px solid var(--line);border-radius:3px;padding:16px 18px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:15px;color:var(--mut)}
+.item h3,.exp h3,.grp h3,h3.sub{font-family:"IBM Plex Sans",system-ui,sans-serif;letter-spacing:0}
+.item h3{font-size:18px;font-weight:600;margin:6px 0}
+.item p{margin:0 0 8px}
+.item blockquote{margin:0 0 10px;padding:2px 0 2px 12px;border-left:3px solid var(--p);font-size:16px}
+.src{font-size:15px;color:var(--mut);margin:0}
+.src a{margin-right:8px;white-space:nowrap}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:2px 8px;border-radius:2px;border:1px solid currentColor;white-space:nowrap;color:var(--ink)}
+.tag::before{content:"";width:9px;height:9px;flex:none}
+.tag.a::before{background:currentColor}
+.tag.f::before{border:2px solid currentColor}
+.tag.w::before{border:2px dashed currentColor}
+.tag.n::before{height:2px;background:currentColor}
+.tag.n{color:var(--mut)}
+details{margin-top:6px}
+summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center;color:var(--link)}
+summary:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+details p{font-size:16px}
+.none{margin-top:14px;padding:14px 18px;background:var(--soft);border-radius:3px}
+.none h3{font-size:17px;font-weight:600;margin-bottom:6px}
+.none ul{margin:0;padding-left:18px}
+.none li{margin:4px 0;font-size:16px}
+.grp{margin-top:20px}
+.grp h3{font-size:17px;font-weight:600;display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.grp>p{color:var(--mut);margin:0 0 6px;font-size:15px}
+.log{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.log li{border-bottom:1px solid var(--line);padding:6px 0}
+.log summary{color:var(--ink);font-weight:400;display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}
+.log summary time{font-weight:600;white-space:nowrap}
+.log summary::-webkit-details-marker{display:none}
+.log summary::after{content:"Skäl";font-size:14px;color:var(--link);font-weight:600}
+.log details[open] summary::after{content:"Dölj"}
+.log details p{margin:6px 0 4px;padding-left:calc(7.5em + 12px)}
+.plain{margin:0;padding-left:18px}
+.plain li{margin:6px 0}
+.srcl{margin:8px 0 0;padding-left:22px;font-size:15px}
+.srcl li{margin:3px 0;overflow-wrap:anywhere}
+@media(max-width:600px){.log summary{grid-template-columns:minmax(0,1fr) auto}.log summary time{grid-column:1/-1}.log details p{padding-left:0}}
+</style>
+<section class="pc" id="beslut">
+  <h2>Beslut</h2>
+  <p class="lead"><span id="a-count"></span> Bara beslut från domstol eller myndighet räknas, och beslutet återges med instansens egna ord.</p>
+  <div class="items" id="a-list"></div>
+  <div class="none" id="utan-kritik"><h3 class="sub">Granskningar utan kritik</h3><ul id="a-none"></ul></div>
+</section>
+
+<section class="pc" id="handelser">
+  <h2>Händelser</h2>
+  <p class="lead"><span id="t-count"></span> Belagda händelser som klarat prövningen. De påverkar inte betyget och har ingen tidsgräns.</p>
+  <div class="items" id="t-list"></div>
+</section>
+
+<section class="pc" id="provat">
+  <h2>Prövade nyheter</h2>
+  <p class="lead"><span id="p-count"></span> Varje uppmärksammad nyhet prövas mot samma frågor. Här syns utfallet och skälet, utom när skälet är någons integritet.</p>
+  <div id="p-groups"></div>
+</section>
+
+<section class="pc" id="uppdrag">
+  <h2>Uppdrag</h2>
+  <p class="lead">Belagda uppdrag och erkännanden utöver de som står under Erfarenhet.</p>
+  <ul class="plain" id="u-list"></ul>
+</section>
+
+<section class="pc" id="kallor">
+  <h2>Källor</h2>
+  <p class="lead">Varje uppgift länkar till sin källa. Riksdagsdata: Källa: Sveriges riksdag.</p>
+  <details><summary id="s-sum">Visa alla källor</summary><ol class="srcl" id="s-list"></ol></details>
+</section>
+</main>
+
+<script src="../settings.js"></script>
+<script type="application/json" id="card-data">{"meta": {"hamtat": "2026-12-08", "status": "Prototyp. Inte granskad av ansvarig utgivare.", "rollgrupp": "Ledamot", "rollgrupp_antal": 30, "rollgrupp_plural": "ledamöter", "kommentar_not": "Politikern har inte kontaktats.", "granskad": false}, "person": {"namn": "Ida Drougge", "initialer": "ID", "intressent_id": "0604811710522", "parti": "Moderaterna", "parti_kort": "M", "partifarg": "#1b49dd", "valkrets": "Stockholms län", "titel": "", "fodd_ar": "1990", "position": "Riksdagsledamot", "rubrik": "Riksdagsledamot, Moderaterna", "ingress_roll": "riksdagsledamot för Moderaterna från Stockholms län", "kalla": "https://www.riksdagen.se/sv/ledamoter-och-partier/ledamot/_0604811710522", "bild_url": "https://data.riksdagen.se/filarkiv/bilder/ledamot/e8a2c04d-a186-421b-b1fd-a401f0917673_192.jpg"}, "attribut": [{"id": "narvaro", "namn": "Närvaro", "underlag": "Andel voteringar i riksdagen där ledamoten röstat", "betyg": 62, "orsak": "Röstade i 18 av 18 voteringar sedan 29 september 2026 (100 procent). Det är alla 18 voteringar som riksdagen har haft under perioden. Underlaget är litet än så länge, så betyget kan ändras mycket. Det är delad plats 1 av 30 bland de ledamöter som finns på sajten hittills. Betyget visar placeringen på en skala från 1 (lägst i gruppen) till 99 (högst)."}, {"id": "aktivitet", "namn": "Aktivitet", "underlag": "Anföranden, motioner, skriftliga frågor och interpellationer i riksdagen", "betyg": 64, "orsak": "Sedan 29 september 2026: 2 anföranden, 13 motioner, 0 skriftliga frågor och 0 interpellationer. Varje slag räknas för sig och höga antal väger mindre, så bredd ger mer än många av samma sort. Det är delad plats 11 av 30 bland de ledamöter som finns på sajten hittills. Betyget visar placeringen på en skala från 1 (lägst i gruppen) till 99 (högst)."}, {"id": "transparens", "namn": "Transparens", "underlag": "Anmälan av ekonomiska intressen och gåvor i tid", "betyg": null, "status": "Inte inläst ännu", "orsak": "Källan är inte kopplad i prototypen."}, {"id": "faktasakerhet", "namn": "Faktasäkerhet", "underlag": "Andel påståenden som etablerade faktagranskare bedömt som korrekta", "betyg": null, "status": "Inte inläst ännu", "orsak": "Källan är inte kopplad i prototypen."}, {"id": "regelefterlevnad", "namn": "Regelefterlevnad", "underlag": "beslut som visas just nu, viktade efter hur allvarliga de är", "betyg": null, "status": "Väntar på jämförelse", "orsak": "Räknas fram när alla i rollgruppen är redaktionellt granskade."}], "sasonger": [{"period": "2026–2030", "roll": "Riksdagsledamot", "motioner": 13, "fragor": 0, "interpellationer": 0, "anforanden": 2, "narvaro": "100 %"}, {"period": "2022–2026", "roll": "Riksdagsledamot", "motioner": 24, "fragor": 0, "interpellationer": 1, "anforanden": 56, "narvaro": "90 %"}, {"period": "2018–2022", "roll": "Riksdagsledamot", "motioner": 174, "fragor": 3, "interpellationer": 8, "anforanden": 45, "narvaro": "55 %"}, {"period": "2014–2018", "roll": "Riksdagsledamot", "motioner": 71, "fragor": 25, "interpellationer": 19, "anforanden": 113, "narvaro": "89 %"}], "sasonger_not": "Motioner, frågor och interpellationer räknar dokument där personen står som författare eller medförfattare. Närvaro är andelen voteringar med ja, nej eller avstår.", "sasonger_kalla": [1], "karriar": [{"titel": "Riksdagsledamot", "org": "Sveriges riksdag", "not": "", "kalla": [0], "period": "2014–"}], "arenden": [], "utan_anmarkning": [], "tidslinje": [], "uppdrag": [], "provningslogg": [], "kallor": [{"titel": "Riksdagen: Ida Drougge (M), ledamotssida", "url": "https://www.riksdagen.se/sv/ledamoter-och-partier/ledamot/_0604811710522"}, {"titel": "Riksdagens öppna data: personlista", "url": "https://data.riksdagen.se/personlista/?iid=0604811710522&utformat=json"}]}</script>
+<script type="application/json" id="katalog">{"version": "0.2", "beskrivning": "Ärendekatalog för attributet Regelefterlevnad. Bara ärenden som en domstol eller myndighet har avgjort. Vikt summeras för ärenden som fortfarande visas.", "typer": [{"id": "ekreg_sen", "namn": "Anmälan till ekonomiska registret efter fristen eller ofullständig", "vikt": 2, "visas_ar": 2}, {"id": "aterbetalning", "namn": "Återbetalningskrav för ersättning, t.ex. resor eller bostad", "vikt": 5, "visas_ar": 5}, {"id": "ku_brist", "namn": "Kritik eller konstaterad brist i KU:s granskningsbetänkande", "vikt": 5, "visas_ar": 5}, {"id": "ku_allvarlig", "namn": "Kritik som KU kallar allvarlig", "vikt": 10, "visas_ar": 5}, {"id": "ku_uttalande", "namn": "Uttalande i KU:s granskningsbetänkande utan kritik", "vikt": 0, "visas_ar": 5}, {"id": "dom_uppdrag", "namn": "Lagakraftvunnen dom för brott kopplat till uppdraget", "vikt": 10, "visas_ar": 10}, {"id": "dom_ovrigt", "namn": "Lagakraftvunnen dom för annat brott med fängelse i straffskalan", "vikt": 5, "visas_ar": 5}]}</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.colSpan>1?'Riksdagsarbete':(c.closest('table').rows[0].cells[i]?.textContent||'')}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('card-data').textContent);
+const K=JSON.parse(document.getElementById('katalog').textContent);
+const types=Object.fromEntries(K.typer.map(t=>[t.id,t]));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const mon=['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'];
+const fmt=d=>`${mon[d.getMonth()]} ${d.getFullYear()}`;
+const words=['inga','en','två','tre','fyra','fem','sex','sju','åtta','nio','tio','elva','tolv'];
+const ord=n=>n<words.length?words[n]:String(n);
+const ordN=n=>n===1?'ett':ord(n);
+const pl=(n,one,many)=>n===1?one:many;
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const P=D.person;
+const srcName=t=>t.split(':')[0].trim();
+const srcs=ix=>{const seen={};return (ix||[]).map(i=>{const k=D.kallor[i];if(!k)return '';let n=srcName(k.titel);seen[n]=(seen[n]||0)+1;if(seen[n]>1)n+=` (${seen[n]})`;return `<a href="${esc(k.url)}">${esc(n)}</a>`}).join(' ')};
+const srcLine=ix=>`<p class="src">Källa: ${srcs(ix)}</p>`;
+
+const cases=D.arenden.map(a=>{const t=types[a.typ]||{namn:a.typ,vikt:0,visas_ar:0};const until=pd(a.datum);until.setFullYear(until.getFullYear()+t.visas_ar);return {...a,t,until,active:until>=today}}).sort((a,b)=>b.datum.localeCompare(a.datum));
+const live=cases.filter(c=>c.active);
+const weighted=live.filter(c=>c.t.vikt>0);
+const wsum=weighted.reduce((s,c)=>s+c.t.vikt,0);
+const noCrit=live.length-weighted.length+D.utan_anmarkning.length;
+const TL=D.tidslinje;const LOG=D.provningslogg;
+const groups=[['grp-med','Med på profilen',r=>r.utfall==='Avgjort ärende'||r.utfall==='Faktahändelse','Prövningen gav ett beslut eller en händelse på profilen.','f'],['grp-avvaktar','Avvaktar',r=>r.utfall==='Avvaktar','Inget avgörande ännu, eller underlaget är inte färdigprövat.','w'],['grp-ute','Tas inte med',r=>r.utfall==='Tas inte med','Faller utanför kriterierna, till exempel politiska vägval.','n']];
+const cls={'Avgjort ärende':'a','Faktahändelse':'f','Beslut':'a','Händelse':'f','Avvaktar':'w','Tas inte med':'n'};
+const outName={'Avgjort ärende':'Beslut','Faktahändelse':'Händelse'};
+const tag=u=>`<span class="tag ${cls[u]||''}">${esc(u)}</span>`;
+const under=a=>a.id==='regelefterlevnad'?`${weighted.length} beslut med sammanlagd vikt ${wsum}`:a.underlag;
+
+document.documentElement.style.setProperty('--p',P.partifarg);
+{const s=$('chamber');const rows=8,total=349,cx=210,cy=214,r0=80,dr=16;const radii=[...Array(rows)].map((_,i)=>r0+i*dr);const sum=radii.reduce((a,b)=>a+b,0);let left=total,out='';radii.forEach((r,i)=>{const n=i===rows-1?left:Math.round(total*r/sum);left-=n;for(let j=0;j<n;j++){const a=Math.PI*(1-(j+.5)/n);out+=`<circle cx="${(cx+r*Math.cos(a)).toFixed(1)}" cy="${(cy-r*Math.sin(a)).toFixed(1)}" r="4.2"/>`}});s.innerHTML=`<g fill="#fff" opacity=".28">${out}</g>`;}
+
+$('ini').textContent=P.initialer;
+const S=window.PK_SETTINGS||{visaPortratt:true};
+const photo=!!(P.bild_url&&S.visaPortratt!==false);
+if(photo){const im=document.createElement('img');im.src=P.bild_url;im.alt=`Porträtt av ${P.namn}`;im.onerror=()=>{im.remove();$('ini').hidden=false};$('ini').hidden=true;$('avatar').appendChild(im);}
+const G=D.meta.granskad!==false;
+$('name').textContent=P.namn;
+$('headline').textContent=P.rubrik;
+$('loc').innerHTML=[`${esc(P.parti)} (${esc(P.parti_kort)})`,esc(P.valkrets),P.fodd_ar?`Född ${esc(P.fodd_ar)}`:'',esc(P.titel),`<a href="${esc(P.kalla)}">Riksdagens ledamotssida</a>`,photo?'Foto: Sveriges riksdag':''].filter(Boolean).join(' · ');
+$('status').textContent=`${D.meta.status} ${G?'':'Beslut, händelser och nyheter om personen är inte granskade ännu. '}${D.meta.kommentar_not}${photo?'':' Porträttet är en platshållare.'}`;
+
+const s1=`${P.namn} är ${P.ingress_roll}.`;
+const s2=!G?'Beslut, händelser och nyheter om personen är inte granskade ännu, så profilen visar bara uppgifter från riksdagen.':weighted.length===0?'Inget beslut från domstol eller myndighet påverkar betyget.':weighted.length===1?`Ett beslut påverkar betyget: ${weighted[0].kort}`:`${cap(ordN(weighted.length))} beslut påverkar betyget.`;
+const s3=`${cap(ord(TL.length))} ${pl(TL.length,'uppmärksammad händelse','uppmärksammade händelser')} finns med som fakta utan att påverka betyget, och inga domar är registrerade.`;
+$('s-text').innerHTML=(G?[s1,s2,s3]:[s1,s2]).map(s=>`<p>${esc(s)}</p>`).join('');
+
+const nG=groups.map(g=>LOG.filter(g[2]).length);
+const L=(h,t)=>`<a href="${esc(h)}">${esc(t)}</a>`;
+const nScored=D.attribut.filter(a=>a.betyg!=null).length;
+const motions=D.sasonger.reduce((a,x)=>a+(x.motioner||0),0);
+const measured=D.sasonger.filter(x=>!x.ej_tillamplig);
+const rkSpan=measured.length?`${measured[measured.length-1].period.split('–')[0]}–${measured[0].period.split('–')[1]}`:'Inga mätta perioder';
+const rows=[
+ ['#profil','Status',L('#profil','Prototyp'),'Politikerns kommentar inte inhämtad'],
+ ['#bedomning','Bedömning',L('#bedomning',nScored?`${nScored} av ${D.attribut.length} bedömda`:'Väntar'),`Jämförs med ${D.meta.rollgrupp_antal} ${D.meta.rollgrupp_plural||'personer'}`],
+ ['#erfarenhet','Erfarenhet',L('#erfarenhet',P.position),`${esc(P.parti)}. ${L(P.kalla,'Valkrets: '+P.valkrets)}`,false,true],
+ ['#riksdagsarbete','Riksdagsarbete',L('#riksdagsarbete',`${motions} motioner`),rkSpan+(D.meta.rollgrupp==='Statsråd'?'. Mäts inte för statsråd':'')],
+ ['#beslut','Beslut',L('#beslut',G?`${weighted.length} påverkar betyget`:'Inte granskat'),G?`Sammanlagd vikt ${wsum} · ${L('#utan-kritik',noCrit+' utan kritik')} · 0 domar`:'Beslut läses in vid granskning',true,true],
+ ['#handelser','Händelser',L('#handelser',G?TL.length:'Inte granskat'),'Påverkar inte betyget'],
+ ['#provat','Prövade nyheter',L('#provat',G?LOG.length:'Inte granskat'),G?`${L('#grp-med',nG[0]+' med på profilen')} · ${L('#grp-avvaktar',nG[1]+' avvaktar')} · ${L('#grp-ute',nG[2]+' tas inte med')}`:'',false,true],
+ ['#uppdrag','Uppdrag',L('#uppdrag',D.uppdrag.length),'Belagda uppdrag och erkännanden'],
+ ['#kallor','Källor',L('#kallor',D.kallor.length),`Uppdaterad ${pd(D.meta.hamtat).getDate()} ${mon[pd(D.meta.hamtat).getMonth()]} ${pd(D.meta.hamtat).getFullYear()}`]
+];
+$('fact').innerHTML=rows.map(([h,k,v,n,key,raw])=>`<tr${key?' class="k"':''}><th scope="row">${L(h,k)}</th><td>${v}${n?`<small>${raw?n:esc(n)}</small>`:''}</td></tr>`).join('');
+
+$('g-lead').textContent=`Varje betyg 1–99 jämför politikern med andra i samma roll, här ${D.meta.rollgrupp_antal} ${D.meta.rollgrupp_plural||'personer'}. Där betyg saknas står skälet.`;
+$('rk-lead').textContent=D.meta.rollgrupp==='Statsråd'?'Per mandatperiod. Statsråd röstar inte i kammaren och skriver sällan motioner.':'Per mandatperiod.';
+$('attrs').innerHTML=D.attribut.map(a=>`<li><div><b>${esc(a.namn)}</b><div class="u">Mäter: ${esc(a.underlag)}${a.id==='regelefterlevnad'?`. Just nu: ${esc(under(a))}`:''}</div></div>${a.betyg==null?`<span class="pill">${esc(a.status||'Ej bedömt')}</span>`:`<span class="score">${esc(a.betyg)}</span>`}<div class="why">${esc(a.orsak)}</div></li>`).join('');
+
+$('exp').innerHTML=D.karriar.map(k=>`<li><h3>${esc(k.titel)}</h3><p class="org">${esc(k.org)}</p><p class="per">${esc(k.period)}</p>${k.not?`<p class="not">${esc(k.not)}</p>`:''}</li>`).join('');
+
+const cell=v=>v==null?'<td class="na">Saknas</td>':`<td>${esc(v)}</td>`;
+$('stats').innerHTML=D.sasonger.map(s=>s.ej_tillamplig?`<tr><td>${esc(s.period)}<small>${esc(s.roll)}</small></td><td class="na" colspan="5">Mäts inte för statsråd</td></tr>`:`<tr><td>${esc(s.period)}<small>${esc(s.roll)}</small></td>${cell(s.motioner)}${cell(s.fragor)}${cell(s.interpellationer)}${cell(s.anforanden)}${cell(s.narvaro)}</tr>`).join('');
+$('stats-note').innerHTML=`${esc(D.sasonger_not)} Källa: ${srcs(D.sasonger_kalla)}`;
+
+$('a-count').textContent=G&&cases.length?`${cap(ordN(cases.length))} beslut, varav ${ordN(weighted.length)} påverkar betyget.`:'';
+$('a-list').innerHTML=cases.map(c=>`<article class="item"><div class="meta"><time datetime="${esc(c.datum)}">${esc(c.datum_text)}</time><span>${esc(c.instans)}, ${esc(c.beteckning)}</span></div><h3>${esc(c.amne)}</h3><p>${esc(c.kort)}</p><blockquote>${esc(c.beslut)}</blockquote><div class="meta">${c.t.vikt>0?`<span class="tag a">Påverkar betyget, vikt ${esc(c.t.vikt)}</span>`:`<span class="tag n">Påverkar inte betyget</span>`}<span>Visas till ${esc(fmt(c.until))}</span></div>${srcLine(c.kalla)}</article>`).join('');
+if(!cases.length)$('a-list').innerHTML=`<p>${G?'Inga beslut registrerade.':'Inte granskat ännu.'}</p>`;
+if(!D.utan_anmarkning.length)$('utan-kritik').hidden=true;
+$('a-none').innerHTML=D.utan_anmarkning.map(u=>`<li><b>${esc(u.beteckning)}:</b> ${esc(u.text)} <span class="src">${srcs(u.kalla)}</span></li>`).join('');
+
+$('t-count').textContent=G&&TL.length?`${cap(ord(TL.length))} ${pl(TL.length,'händelse','händelser')}.`:'';
+$('t-list').innerHTML=TL.length?'':`<p>${G?'Inga händelser registrerade.':'Inte granskat ännu.'}</p>`;
+if(TL.length)$('t-list').innerHTML=TL.map(t=>`<article class="item"><div class="meta"><time datetime="${esc(t.datum)}">${esc(t.datum_text)}</time>${tag('Händelse')}</div><h3>${esc(t.rubrik||'')}</h3><p>${esc(t.kort||t.text)}</p>${srcLine(t.kalla)}<details><summary>Läs mer</summary><p>${esc(t.text)}</p>${t.offentlig_kommentar?`<p>${esc(t.offentlig_kommentar)}</p>`:''}<p>Kommentar till sajten: inte inhämtad.</p></details></article>`).join('');
+
+$('p-count').textContent=G&&LOG.length?`${cap(ord(LOG.length))} ${pl(LOG.length,'nyhet har prövats','nyheter har prövats')}.`:'';
+$('p-groups').innerHTML=LOG.length?'':`<p>${G?'Inga prövade nyheter.':'Inte granskat ännu.'}</p>`;
+if(LOG.length)$('p-groups').innerHTML=groups.map(([id,name,f,desc,c])=>{const g=LOG.filter(f);if(!g.length)return '';return `<div class="grp" id="${id}"><h3>${esc(name)} <span class="tag ${c}">${g.length}</span></h3><p>${esc(desc)}</p><ul class="log">${g.map(r=>`<li><details><summary><time>${esc(r.datum_text)}</time><span>${esc(r.nyhet)} ${id==='grp-med'?tag(outName[r.utfall]||r.utfall):''}</span></summary><p>${esc(r.skal)}</p><p class="src">Källa: ${srcs(r.kalla)}</p></details></li>`).join('')}</ul></div>`}).join('');
+
+$('u-list').innerHTML=D.uppdrag.length?'':`<li>${G?'Inga registrerade.':'Inte granskat ännu.'}</li>`;
+if(D.uppdrag.length)$('u-list').innerHTML=D.uppdrag.map(u=>`<li>${esc(u.text)}, ${esc(u.period)}. <span class="src">${esc(u.markning)}. Källa: ${srcs(u.kalla)}</span></li>`).join('');
+$('s-sum').textContent=`Visa alla ${D.kallor.length} källor`;
+$('s-list').innerHTML=D.kallor.map((k,i)=>`<li id="k${i}"><a href="${esc(k.url)}">${esc(k.titel)}</a></li>`).join('');
+}
+</script>
+</body>
+</html>

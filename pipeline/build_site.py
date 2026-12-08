@@ -279,9 +279,11 @@ def main() -> int:
     OVERSIKT.update(read_json(oversikt) if oversikt.exists() else {})
     cards: dict[str, dict] = {}
     raws = []
+    raw_by_iid: dict[str, dict] = {}
     for f in sorted((ROOT / "data" / "riksdagen").glob("*.json")):
         raw = read_json(f)
         raws.append(raw)
+        raw_by_iid[raw["person"]["intressent_id"]] = raw
         cards[raw["person"]["intressent_id"]] = auto_card(raw, catalog)
     editorial = {f.stem: read_json(f) for f in sorted((ROOT / "data" / "redaktionellt").glob("*.json"))}
     for iid, ed in editorial.items():
@@ -310,9 +312,12 @@ def main() -> int:
                       "position": P.get("position", ""), "rollgrupp": c["meta"].get("rollgrupp", ""), "bild_url": P.get("bild_url"),
                       "granskad": bool(c["meta"].get("granskad")),
                       "beslut": sum(1 for a in c.get("arenden", []) if catalog_weight(catalog, a) > 0),
-                      "handelser": len(c.get("tidslinje", []))})
+                      "handelser": len(c.get("tidslinje", [])),
+                      "statsrad": c["meta"].get("rollgrupp") == "Statsråd",
+                      "perioder": index_perioder(raw_by_iid.get(iid))})
     index.sort(key=lambda r: (r["namn"].split()[-1], r["namn"]))
-    idx = (ROOT / "templates" / "index.html").read_text(encoding="utf-8").replace("__INDEX_DATA__", embed({"hamtat": TODAY, "personer": index}))
+    alla_perioder = sorted({k for r in index for k in r["perioder"]}, reverse=True)
+    idx = (ROOT / "templates" / "index.html").read_text(encoding="utf-8").replace("__INDEX_DATA__", embed({"hamtat": TODAY, "personer": index, "perioder": alla_perioder}))
     (SITE / "index.html").write_text(idx, encoding="utf-8")
     partier = (ROOT / "templates" / "partier.html").read_text(encoding="utf-8").replace("__PARTI_DATA__", embed(partier_data(raws)))
     (SITE / "partier.html").write_text(partier, encoding="utf-8")
@@ -321,6 +326,21 @@ def main() -> int:
         settings.write_text(SETTINGS_DEFAULT, encoding="utf-8")
     print(f"Byggde {len(cards)} profiler, startsidan och partisidan i {SITE}")
     return 0
+
+
+def index_perioder(raw: dict | None) -> dict[str, dict]:
+    """Nyckeltal per mandatperiod för sortering på startsidan."""
+    out = {}
+    for p in (raw or {}).get("perioder", []):
+        rost = moj = 0
+        for rm in (p.get("riksmoten") or {}).values():
+            v = rm.get("voteringar") or {}
+            rost += sum(v.get(k, 0) for k in ("Ja", "Nej", "Avstår"))
+            moj += v.get("totalt", 0)
+        out[p["period"]] = {"narvaro": round(rost / moj, 4) if moj else None, "rostade": rost, "mojliga": moj,
+                            "aktivitet": sum(p.get(k) or 0 for k in ("anforanden", "motioner", "fragor", "interpellationer")),
+                            **{k: p.get(k) or 0 for k in ("anforanden", "motioner", "fragor", "interpellationer")}}
+    return out
 
 
 NYCKLAR = ("motioner", "anforanden", "fragor", "interpellationer")

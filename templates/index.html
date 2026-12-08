@@ -61,6 +61,17 @@ a{color:var(--link)}
     <label for="parti">Parti<select id="parti"><option value="">Alla partier</option></select></label>
     <label for="roll">Roll<select id="roll"><option value="">Alla roller</option></select></label>
     <label for="valkrets">Valkrets<select id="valkrets"><option value="">Alla valkretsar</option></select></label>
+    <label for="sort">Sortera efter<select id="sort">
+      <option value="namn">Namn</option>
+      <option value="narvaro">Närvaro vid voteringar</option>
+      <option value="aktivitet">Aktivitet, alla insatser</option>
+      <option value="anforanden">Anföranden</option>
+      <option value="motioner">Motioner</option>
+      <option value="fragor">Skriftliga frågor</option>
+      <option value="interpellationer">Interpellationer</option>
+    </select></label>
+    <label for="period">Mandatperiod<select id="period"></select></label>
+    <label for="dir">Ordning<select id="dir"><option value="-1">Högst först</option><option value="1">Lägst först</option></select></label>
     <label class="check" for="granskad"><input id="granskad" type="checkbox"> Visa bara profiler som är redaktionellt granskade</label>
   </form>
   <p class="count"><span id="count" aria-live="polite"></span><button type="button" id="reset">Rensa filter</button></p>
@@ -68,7 +79,7 @@ a{color:var(--link)}
 <style>
 .list{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:820px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.row a{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:3px;color:var(--ink);text-decoration:none;min-height:88px}
+.row a{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:3px;color:var(--ink);text-decoration:none;min-height:88px}
 .row a:hover{border-color:var(--link)}
 .row a:focus-visible{outline:3px solid var(--link);outline-offset:2px}
 .av{width:64px;height:64px;border-radius:3px;display:grid;place-items:center;color:#fff;font:700 22px "IBM Plex Serif",serif;overflow:hidden}
@@ -77,6 +88,9 @@ a{color:var(--link)}
 .sub{color:var(--mut);font-size:15px;line-height:1.4}
 .st{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;padding:1px 7px;border:1px solid var(--mut);border-radius:2px;color:var(--mut)}
 .st.g{border-color:var(--ink);color:var(--ink)}
+.met{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;font-size:20px;line-height:1.2;white-space:nowrap}
+.met small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.met.na{font-weight:400;font-size:14px;color:var(--mut)}
 .empty{padding:24px;background:var(--card);border:1px solid var(--line);border-radius:3px}
 .foot{margin-top:28px;color:var(--mut);font-size:15px}
 </style>
@@ -99,23 +113,36 @@ const partyName=Object.fromEntries(P.map(p=>[p.parti_kort,p.parti]));
 fill('parti',uniq(p=>p.parti_kort),k=>`${partyName[k]} (${k})`);
 fill('roll',uniq(p=>p.position));
 fill('valkrets',uniq(p=>p.valkrets));
+fill('period',D.perioder||[],(v,i)=>v);
+if($('period').options.length)$('period').options[0].textContent+=' (pågående)';
+const ETIKETT={narvaro:'Närvaro',aktivitet:'Aktivitet',anforanden:'anföranden',motioner:'motioner',fragor:'skriftliga frågor',interpellationer:'interpellationer'};
 const norm=s=>s.toLocaleLowerCase('sv').normalize('NFD').replace(/[̀-ͯ]/g,'');
 let saved={};try{saved=JSON.parse(localStorage.getItem('pk-filter')||'{}')}catch(e){}
-for(const k of ['q','parti','roll','valkrets']) if(saved[k]) $(k).value=saved[k];
+for(const k of ['q','parti','roll','valkrets','sort','period','dir']) if(saved[k]&&[...($(k).options||[{value:saved[k]}])].some(o=>o.value===saved[k])) $(k).value=saved[k];
 $('granskad').checked=!!saved.granskad;
 
 const render=()=>{
   const q=norm($('q').value.trim()),pa=$('parti').value,ro=$('roll').value,vk=$('valkrets').value,gr=$('granskad').checked;
-  try{localStorage.setItem('pk-filter',JSON.stringify({q:$('q').value,parti:pa,roll:ro,valkrets:vk,granskad:gr}))}catch(e){}
-  const hits=P.filter(p=>(!q||norm(p.namn).includes(q))&&(!pa||p.parti_kort===pa)&&(!ro||p.position===ro)&&(!vk||p.valkrets===vk)&&(!gr||p.granskad));
+  const so=$('sort').value,pe=$('period').value,di=+$('dir').value;
+  $('period').disabled=$('dir').disabled=so==='namn';
+  try{localStorage.setItem('pk-filter',JSON.stringify({q:$('q').value,parti:pa,roll:ro,valkrets:vk,granskad:gr,sort:so,period:pe,dir:String(di)}))}catch(e){}
+  const pagaende=pe===(D.perioder||[])[0];
+  const val=p=>{if(so==='namn')return null;if(p.statsrad&&pagaende&&(so==='narvaro'||so==='aktivitet'))return null;const r=(p.perioder||{})[pe];return r?r[so]:null};
+  let hits=P.filter(p=>(!q||norm(p.namn).includes(q))&&(!pa||p.parti_kort===pa)&&(!ro||p.position===ro)&&(!vk||p.valkrets===vk)&&(!gr||p.granskad));
+  if(so!=='namn')hits=[...hits].sort((a,b)=>{const x=val(a),y=val(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (x-y)*di});
+  const met=p=>{if(so==='namn')return '';const v=val(p),r=(p.perioder||{})[pe];
+    if(v==null)return `<span class="met na">${p.statsrad&&pagaende?'Mäts inte<small>statsråd</small>':'Ingen uppgift<small>för perioden</small>'}</span>`;
+    if(so==='narvaro')return `<span class="met">${Math.round(v*100)} %<small>${r.rostade} av ${r.mojliga} voteringar</small></span>`;
+    if(so==='aktivitet')return `<span class="met" title="${r.anforanden} anföranden, ${r.motioner} motioner, ${r.fragor} skriftliga frågor, ${r.interpellationer} interpellationer">${v}<small>insatser totalt</small></span>`;
+    return `<span class="met">${v}<small>${ETIKETT[so]}</small></span>`};
   $('count').textContent=`${hits.length} av ${P.length} politiker`;
   $('list').innerHTML=hits.length?hits.map(p=>{
     const img=S.visaPortratt!==false&&p.bild_url?`<img src="${esc(p.bild_url)}" alt="" onerror="this.remove()">`:'';
-    return `<li class="row"><a href="p/${esc(p.id)}.html"><span class="av" style="background:${esc(p.farg)}">${img||esc(p.initialer)}</span><span><span class="nm">${esc(p.namn)}</span><br><span class="sub">${esc(p.position)} · ${esc(p.parti)} (${esc(p.parti_kort)})${p.valkrets?' · '+esc(p.valkrets):''}</span><br><span class="st${p.granskad?' g':''}">${p.granskad?'Granskad':'Endast riksdagsdata'}</span></span></a></li>`}).join('')
+    return `<li class="row"><a href="p/${esc(p.id)}.html"><span class="av" style="background:${esc(p.farg)}">${img||esc(p.initialer)}</span><span><span class="nm">${esc(p.namn)}</span><br><span class="sub">${esc(p.position)} · ${esc(p.parti)} (${esc(p.parti_kort)})${p.valkrets?' · '+esc(p.valkrets):''}</span><br><span class="st${p.granskad?' g':''}">${p.granskad?'Granskad':'Endast riksdagsdata'}</span></span>${met(p)}</a></li>`}).join('')
     :`<li class="empty">Ingen politiker matchar filtren. <button type="button" id="reset2" style="font:inherit;color:var(--link);background:none;border:0;cursor:pointer;text-decoration:underline">Rensa filter</button></li>`;
   $('reset2')?.addEventListener('click',reset);
 };
-const reset=()=>{for(const k of ['q','parti','roll','valkrets'])$(k).value='';$('granskad').checked=false;render();$('q').focus()};
+const reset=()=>{for(const k of ['q','parti','roll','valkrets'])$(k).value='';$('sort').value='namn';$('dir').value='-1';if($('period').options.length)$('period').selectedIndex=0;$('granskad').checked=false;render();$('q').focus()};
 $('filters').addEventListener('input',render);
 $('filters').addEventListener('submit',e=>e.preventDefault());
 $('reset').addEventListener('click',reset);
