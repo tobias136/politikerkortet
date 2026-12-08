@@ -48,6 +48,22 @@ def fetch_one(p: dict) -> dict:
     return {"kalla": "Sveriges riksdag", "hamtat": date.today().isoformat(), "person": p, "perioder": perioder}
 
 
+def write_overview(people: list[dict]) -> None:
+    """Riksdagen som helhet: mandat per parti och antal voteringar per riksmöte."""
+    mandat: dict[str, int] = {}
+    for p in people:
+        mandat[p.get("parti") or "-"] = mandat.get(p.get("parti") or "-", 0) + 1
+    rms = sorted({rm for _, start, slut in PERIODER for rm in riksdagen.riksmoten(start, slut)})
+    voteringar = {}
+    for rm in rms:
+        try:
+            voteringar[rm] = riksdagen.antal_voteringar(rm)
+        except Exception as exc:
+            print(f"  kunde inte räkna voteringar {rm}: {exc}", file=sys.stderr)
+    data = {"kalla": "Sveriges riksdag", "hamtat": date.today().isoformat(), "mandat_per_parti": mandat, "voteringar": voteringar}
+    (ROOT / "data" / "oversikt.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--limit", type=int, help="Hämta bara så här många personer")
@@ -57,6 +73,7 @@ def main(argv: list[str] | None = None) -> int:
 
     OUT.mkdir(parents=True, exist_ok=True)
     people = riksdagen.list_people()
+    write_overview(people)
     # Statsråd vars riksdagsmandat är ledigt finns inte bland de tjänstgörande.
     # Lägg deras intressent-id i data/extra_personer.json.
     extra = json.loads(EXTRA.read_text(encoding="utf-8")).get("intressent_id", []) if EXTRA.exists() else []

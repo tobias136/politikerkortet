@@ -32,6 +32,7 @@ PARTIER = {
 }
 ROLLGRUPP_PLURAL = {"Ledamot": "ledamöter", "Statsråd": "statsråd", "Talman": "talmän"}
 MIN_GRUPP = 2
+OVERSIKT: dict = {}  # fylls av main() från data/oversikt.json
 
 
 def read_json(path: Path):
@@ -179,6 +180,12 @@ def forklaring(key: str, card: dict, members: list[dict]) -> str:
         nar = sum((r.get("voteringar") or {}).get(k, 0) for r in (ra.get("riksmoten") or {}).values() for k in ("Ja", "Nej", "Avstår"))
         fakta = (f"Röstade i {nar} av {tot} voteringar {period} ({round(card['_varden']['narvaro'] * 100)} procent)."
                  if tot else f"Röstade i {round(card['_varden']['narvaro'] * 100)} procent av voteringarna {period}.")
+        alla = sum(OVERSIKT.get("voteringar", {}).get(rm, 0) for rm in (ra.get("riksmoten") or {}))
+        if alla > tot:
+            fakta += (f" Riksdagen har haft {alla} voteringar under samma tid. De övriga hölls när personen inte"
+                      " tjänstgjorde, till exempel innan hen kom in som ersättare, och räknas inte som frånvaro.")
+        elif alla:
+            fakta += f" Det är alla {alla} voteringar som riksdagen har haft under perioden."
         if 0 < tot < 100:
             fakta += " Underlaget är litet än så länge, så betyget kan ändras mycket."
     else:
@@ -267,9 +274,14 @@ def slug(s: str) -> str:
 
 def main() -> int:
     catalog = read_json(ROOT / "data" / "arendekatalog.json")
+    oversikt = ROOT / "data" / "oversikt.json"
+    OVERSIKT.clear()
+    OVERSIKT.update(read_json(oversikt) if oversikt.exists() else {})
     cards: dict[str, dict] = {}
+    raws = []
     for f in sorted((ROOT / "data" / "riksdagen").glob("*.json")):
         raw = read_json(f)
+        raws.append(raw)
         cards[raw["person"]["intressent_id"]] = auto_card(raw, catalog)
     editorial = {f.stem: read_json(f) for f in sorted((ROOT / "data" / "redaktionellt").glob("*.json"))}
     for iid, ed in editorial.items():
@@ -302,11 +314,53 @@ def main() -> int:
     index.sort(key=lambda r: (r["namn"].split()[-1], r["namn"]))
     idx = (ROOT / "templates" / "index.html").read_text(encoding="utf-8").replace("__INDEX_DATA__", embed({"hamtat": TODAY, "personer": index}))
     (SITE / "index.html").write_text(idx, encoding="utf-8")
+    partier = (ROOT / "templates" / "partier.html").read_text(encoding="utf-8").replace("__PARTI_DATA__", embed(partier_data(raws)))
+    (SITE / "partier.html").write_text(partier, encoding="utf-8")
     settings = SITE / "settings.js"
     if not settings.exists():
         settings.write_text(SETTINGS_DEFAULT, encoding="utf-8")
-    print(f"Byggde {len(cards)} profiler och startsidan i {SITE}")
+    print(f"Byggde {len(cards)} profiler, startsidan och partisidan i {SITE}")
     return 0
+
+
+NYCKLAR = ("motioner", "anforanden", "fragor", "interpellationer")
+
+
+def partier_data(raws: list[dict]) -> dict:
+    """Summerar riksdagsarbetet per parti och mandatperiod för de personer som är inlästa."""
+    perioder: dict[str, dict[str, dict]] = {}
+    senaste = max((p["period"] for r in raws for p in r.get("perioder", [])), default=None)
+    for raw in raws:
+        parti = raw["person"].get("parti") or "-"
+        statsrad = roll_of(raw["person"])[1] == "Statsråd"
+        for p in raw.get("perioder", []):
+            if statsrad and p["period"] == senaste:
+                continue  # statsråd röstar inte; ersättaren räknas i stället
+            rad = perioder.setdefault(p["period"], {}).setdefault(parti, {
+                "personer": 0, "rostade": 0, "mojliga": 0, **{k: 0 for k in NYCKLAR}})
+            rad["personer"] += 1
+            for k in NYCKLAR:
+                rad[k] += p.get(k) or 0
+            for rm in (p.get("riksmoten") or {}).values():
+                v = rm.get("voteringar") or {}
+                rad["rostade"] += sum(v.get(k, 0) for k in ("Ja", "Nej", "Avstår"))
+                rad["mojliga"] += v.get("totalt", 0)
+    mandat = OVERSIKT.get("mandat_per_parti", {})
+    ut = []
+    for period in sorted(perioder, reverse=True):
+        rader = []
+        for kort, r in perioder[period].items():
+            namn, farg = PARTIER.get(kort, (kort, "#555555"))
+            rader.append({"kort": kort, "namn": namn, "farg": farg, "personer": r["personer"],
+                          "mandat": mandat.get(kort) if period == max(perioder) else None,
+                          "narvaro": round(r["rostade"] / r["mojliga"], 4) if r["mojliga"] else None,
+                          "rostade": r["rostade"], "mojliga": r["mojliga"],
+                          **{k: r[k] for k in NYCKLAR},
+                          **{f"{k}_per": round(r[k] / r["personer"], 1) for k in NYCKLAR}})
+        rader.sort(key=lambda x: -(x["mandat"] or x["personer"]))
+        ut.append({"period": period, "rader": rader})
+    return {"hamtat": TODAY, "perioder": ut, "voteringar": OVERSIKT.get("voteringar", {}),
+            "mandat_totalt": sum(mandat.values()) or None}
 
 
 def catalog_weight(catalog: dict, a: dict) -> int:

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partier – Politikerkortet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Serif:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#0d1117);--card:light-dark(#ffffff,#161c24);--ink:light-dark(#14181d,#e8edf3);--mut:light-dark(#59616c,#a6afba);--line:light-dark(#dfe2e6,#2a323d);--link:light-dark(#1d4ed8,#93b4ff);--soft:light-dark(#f6f7f9,#1b222c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"IBM Plex Serif",Georgia,serif;font-weight:700;line-height:1.15;margin:0;text-wrap:balance}
+a{color:var(--link)}
+.bar{background:var(--card);border-bottom:1px solid var(--line)}
+.bar .in{max-width:1120px;margin:0 auto;padding:12px max(16px,3vw);display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline}
+.brand{font-family:"IBM Plex Serif",Georgia,serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.bar p{margin:0;color:var(--mut);font-size:15px;flex-basis:100%}
+.tabs{display:flex;gap:4px}
+.tabs a{padding:6px 12px;border-radius:2px;text-decoration:none;font-weight:600;font-size:16px;color:var(--ink)}
+.tabs a[aria-current]{background:var(--bg);box-shadow:inset 0 -3px 0 var(--link)}
+.tabs a:hover{color:var(--link)}
+.wrap{max-width:1120px;margin:0 auto;padding:24px max(16px,3vw) 48px}
+.intro h1{font-size:clamp(30px,4vw,40px);padding-bottom:8px;border-bottom:1px solid var(--line)}
+.intro p{color:var(--mut);margin:10px 0 0;max-width:66ch}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin:22px 0 12px}
+.ctl label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
+.ctl select{font:16px "IBM Plex Sans",sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:2px;background:var(--card);color:var(--ink)}
+.note{margin:0 0 14px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--mut);border-radius:3px;font-size:15px;max-width:80ch}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:3px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 14px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+thead th{font-size:14px;color:var(--mut);font-weight:600;vertical-align:bottom;background:var(--soft)}
+thead th:first-child{background:var(--soft)}
+th button{all:unset;cursor:pointer;display:inline-block;text-align:inherit;line-height:1.3;white-space:normal;max-width:12ch}
+th button:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+th[aria-sort] button{color:var(--ink)}
+th[aria-sort=descending] button::after{content:" ↓"}
+th[aria-sort=ascending] button::after{content:" ↑"}
+tbody tr:last-child>*{border-bottom:0}
+.swipe{display:none;margin:0 0 8px;color:var(--mut);font-size:14px}
+@media(max-width:760px){.swipe{display:block}}
+.pn{display:flex;align-items:center;gap:10px;font-weight:600}
+.sw{width:14px;height:14px;border-radius:2px;flex:none}
+.sm{display:block;color:var(--mut);font-size:13px;font-weight:400}
+.barw{display:block;height:6px;background:var(--line);border-radius:1px;margin-top:5px;min-width:80px}
+.barw i{display:block;height:100%;background:var(--ink);border-radius:1px}
+.how{margin-top:28px}
+.how h2{font-size:22px;margin-bottom:8px}
+.how ul{margin:0;padding-left:20px;max-width:75ch}
+.how li{margin-bottom:6px}
+.foot{margin-top:24px;color:var(--mut);font-size:15px}
+</style>
+</head>
+<body>
+<header class="bar"><div class="in"><a class="brand" href="index.html">Politikerkortet</a><nav class="tabs" aria-label="Huvudmeny"><a href="index.html">Politiker</a><a href="partier.html" aria-current="page">Partier</a></nav><p>Riksdagsarbetet sammanställt per parti, från riksdagens öppna data.</p></div></header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Partier</h1>
+    <p>Hur partiernas ledamöter har arbetat i riksdagen: närvaro vid voteringar och hur mycket de har lagt fram. Allt räknas per ledamot, så att stora och små partier går att jämföra.</p>
+  </section>
+
+  <div class="ctl">
+    <label for="period">Mandatperiod<select id="period"></select></label>
+  </div>
+  <p class="note" id="note" hidden></p>
+
+  <p class="swipe">Svep i tabellen för att se fler kolumner.</p>
+  <div class="pc"><div class="tw"><table>
+    <caption class="sr" style="position:absolute;left:-9999px">Riksdagsarbete per parti</caption>
+    <thead><tr id="head"></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div></div>
+
+  <section class="how">
+    <h2>Så räknas det</h2>
+    <ul>
+      <li><b>Närvaro</b> är andelen voteringar där partiets ledamöter röstade ja, nej eller avstod, av alla voteringar de kunde delta i. En ledamot räknas bara för den tid hen tjänstgjorde.</li>
+      <li><b>Motioner, anföranden, skriftliga frågor och interpellationer</b> visas som snitt per ledamot. En motion med flera författare räknas en gång för varje författare.</li>
+      <li><b>Statsråd</b> räknas inte under pågående mandatperiod. De röstar inte i riksdagen, och deras ersättare ingår i stället.</li>
+      <li>Tabellen visar bara mått. Den säger inget om hur bra eller dåliga förslagen är.</li>
+    </ul>
+  </section>
+  <p class="foot" id="foot"></p>
+</main>
+
+<script type="application/json" id="parti-data">{"hamtat": "2026-12-08", "perioder": [{"period": "2026–2030", "rader": [{"kort": "M", "namn": "Moderaterna", "farg": "#1b49dd", "personer": 4, "mandat": null, "narvaro": 0.75, "rostade": 54, "mojliga": 72, "motioner": 62, "anforanden": 8, "fragor": 0, "interpellationer": 0, "motioner_per": 15.5, "anforanden_per": 2.0, "fragor_per": 0.0, "interpellationer_per": 0.0}, {"kort": "S", "namn": "Socialdemokraterna", "farg": "#c8102e", "personer": 3, "mandat": null, "narvaro": 0.8333, "rostade": 45, "mojliga": 54, "motioner": 36, "anforanden": 6, "fragor": 0, "interpellationer": 2, "motioner_per": 12.0, "anforanden_per": 2.0, "fragor_per": 0.0, "interpellationer_per": 0.7}, {"kort": "SD", "namn": "Sverigedemokraterna", "farg": "#00529c", "personer": 1, "mandat": null, "narvaro": 1.0, "rostade": 18, "mojliga": 18, "motioner": 18, "anforanden": 0, "fragor": 0, "interpellationer": 0, "motioner_per": 18.0, "anforanden_per": 0.0, "fragor_per": 0.0, "interpellationer_per": 0.0}, {"kort": "V", "namn": "Vänsterpartiet", "farg": "#b3001b", "personer": 1, "mandat": null, "narvaro": 0.5, "rostade": 9, "mojliga": 18, "motioner": 9, "anforanden": 0, "fragor": 0, "interpellationer": 0, "motioner_per": 9.0, "anforanden_per": 0.0, "fragor_per": 0.0, "interpellationer_per": 0.0}, {"kort": "C", "namn": "Centerpartiet", "farg": "#00843d", "personer": 1, "mandat": null, "narvaro": 1.0, "rostade": 18, "mojliga": 18, "motioner": 9, "anforanden": 0, "fragor": 0, "interpellationer": 0, "motioner_per": 9.0, "anforanden_per": 0.0, "fragor_per": 0.0, "interpellationer_per": 0.0}]}, {"period": "2022–2026", "rader": [{"kort": "M", "namn": "Moderaterna", "farg": "#1b49dd", "personer": 4, "mandat": null, "narvaro": 0.8836, "rostade": 8515, "mojliga": 9637, "motioner": 163, "anforanden": 307, "fragor": 0, "interpellationer": 2, "motioner_per": 40.8, "anforanden_per": 76.8, "fragor_per": 0.0, "interpellationer_per": 0.5}, {"kort": "S", "namn": "Socialdemokraterna", "farg": "#c8102e", "personer": 3, "mandat": null, "narvaro": 0.8705, "rostade": 6343, "mojliga": 7287, "motioner": 236, "anforanden": 388, "fragor": 48, "interpellationer": 90, "motioner_per": 78.7, "anforanden_per": 129.3, "fragor_per": 16.0, "interpellationer_per": 30.0}, {"kort": "SD", "namn": "Sverigedemokraterna", "farg": "#00529c", "personer": 1, "mandat": null, "narvaro": 0.9189, "rostade": 2415, "mojliga": 2628, "motioner": 89, "anforanden": 70, "fragor": 3, "interpellationer": 4, "motioner_per": 89.0, "anforanden_per": 70.0, "fragor_per": 3.0, "interpellationer_per": 4.0}, {"kort": "V", "namn": "Vänsterpartiet", "farg": "#b3001b", "personer": 1, "mandat": null, "narvaro": 0.5, "rostade": 9, "mojliga": 18, "motioner": 0, "anforanden": 0, "fragor": 0, "interpellationer": 0, "motioner_per": 0.0, "anforanden_per": 0.0, "fragor_per": 0.0, "interpellationer_per": 0.0}, {"kort": "C", "namn": "Centerpartiet", "farg": "#00843d", "personer": 1, "mandat": null, "narvaro": 0.8387, "rostade": 2204, "mojliga": 2628, "motioner": 113, "anforanden": 226, "fragor": 8, "interpellationer": 5, "motioner_per": 113.0, "anforanden_per": 226.0, "fragor_per": 8.0, "interpellationer_per": 5.0}]}, {"period": "2018–2022", "rader": [{"kort": "S", "namn": "Socialdemokraterna", "farg": "#c8102e", "personer": 3, "mandat": null, "narvaro": 0.6484, "rostade": 5882, "mojliga": 9072, "motioner": 168, "anforanden": 228, "fragor": 5, "interpellationer": 0, "motioner_per": 56.0, "anforanden_per": 76.0, "fragor_per": 1.7, "interpellationer_per": 0.0}, {"kort": "SD", "namn": "Sverigedemokraterna", "farg": "#00529c", "personer": 1, "mandat": null, "narvaro": 0.6102, "rostade": 1965, "mojliga": 3220, "motioner": 157, "anforanden": 59, "fragor": 38, "interpellationer": 13, "motioner_per": 157.0, "anforanden_per": 59.0, "fragor_per": 38.0, "interpellationer_per": 13.0}, {"kort": "M", "namn": "Moderaterna", "farg": "#1b49dd", "personer": 1, "mandat": null, "narvaro": 0.6263, "rostade": 1976, "mojliga": 3155, "motioner": 91, "anforanden": 141, "fragor": 39, "interpellationer": 48, "motioner_per": 91.0, "anforanden_per": 141.0, "fragor_per": 39.0, "interpellationer_per": 48.0}, {"kort": "C", "namn": "Centerpartiet", "farg": "#00843d", "personer": 1, "mandat": null, "narvaro": 0.6522, "rostade": 2100, "mojliga": 3220, "motioner": 119, "anforanden": 40, "fragor": 1, "interpellationer": 0, "motioner_per": 119.0, "anforanden_per": 40.0, "fragor_per": 1.0, "interpellationer_per": 0.0}]}, {"period": "2014–2018", "rader": [{"kort": "S", "namn": "Socialdemokraterna", "farg": "#c8102e", "personer": 3, "mandat": null, "narvaro": 0.85, "rostade": 5848, "mojliga": 6880, "motioner": 182, "anforanden": 157, "fragor": 4, "interpellationer": 1, "motioner_per": 60.7, "anforanden_per": 52.3, "fragor_per": 1.3, "interpellationer_per": 0.3}, {"kort": "C", "namn": "Centerpartiet", "farg": "#00843d", "personer": 1, "mandat": null, "narvaro": 0.8316, "rostade": 2168, "mojliga": 2607, "motioner": 157, "anforanden": 113, "fragor": 0, "interpellationer": 0, "motioner_per": 157.0, "anforanden_per": 113.0, "fragor_per": 0.0, "interpellationer_per": 0.0}]}], "voteringar": {}, "mandat_totalt": null}</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('parti-data').textContent);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(v,d=1)=>v==null?'–':v.toLocaleString('sv-SE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const COLS=[
+  {k:'namn',t:'Parti',sort:r=>r.namn},
+  {k:'personer',t:'Ledamöter',sort:r=>r.mandat??r.personer},
+  {k:'narvaro',t:'Närvaro vid voteringar',sort:r=>r.narvaro??-1},
+  {k:'motioner_per',t:'Motioner per ledamot',sort:r=>r.motioner_per},
+  {k:'anforanden_per',t:'Anföranden per ledamot',sort:r=>r.anforanden_per},
+  {k:'fragor_per',t:'Skriftliga frågor per ledamot',sort:r=>r.fragor_per},
+  {k:'interpellationer_per',t:'Interpellationer per ledamot',sort:r=>r.interpellationer_per},
+];
+let sortKey='personer',dir=-1;
+const sel=$('period');
+sel.innerHTML=D.perioder.map((p,i)=>`<option value="${i}">${esc(p.period)}${i===0?' (pågående)':''}</option>`).join('');
+
+const cell=(r,k)=>{
+  if(k==='namn')return `<span class="pn"><span class="sw" style="background:${esc(r.farg)}"></span><span>${esc(r.namn)} <span class="sm">${esc(r.kort)}</span></span></span>`;
+  if(k==='personer')return r.mandat!=null?`${r.mandat}<span class="sm">${r.personer} inlästa</span>`:`${r.personer}<span class="sm">inlästa</span>`;
+  if(k==='narvaro')return r.narvaro==null?'–':`${num(r.narvaro*100,0)} %<span class="sm">${r.rostade.toLocaleString('sv-SE')} av ${r.mojliga.toLocaleString('sv-SE')} röster</span><span class="barw" aria-hidden="true"><i style="width:${(r.narvaro*100).toFixed(1)}%"></i></span>`;
+  const tot=k.replace('_per','');
+  return `${num(r[k])}<span class="sm">${r[tot].toLocaleString('sv-SE')} totalt</span>`;
+};
+
+const render=()=>{
+  const P=D.perioder[+sel.value];
+  if(!P){$('rows').innerHTML='<tr><td colspan="7">Ingen data inläst ännu. Kör fetch_all.py och build_site.py.</td></tr>';return}
+  const col=COLS.find(c=>c.k===sortKey);
+  const rows=[...P.rader].sort((a,b)=>{const x=col.sort(a),y=col.sort(b);return (typeof x==='string'?x.localeCompare(y,'sv'):x-y)*dir});
+  $('head').innerHTML=COLS.map(c=>`<th scope="col"${c.k===sortKey?` aria-sort="${dir<0?'descending':'ascending'}"`:''}><button type="button" data-k="${c.k}">${esc(c.t)}</button></th>`).join('');
+  $('rows').innerHTML=rows.map(r=>`<tr>${COLS.map((c,i)=>i?`<td>${cell(r,c.k)}</td>`:`<th scope="row">${cell(r,c.k)}</th>`).join('')}</tr>`).join('');
+  const inl=P.rader.reduce((s,r)=>s+r.personer,0);
+  const totalt=D.mandat_totalt||349,pagaende=+sel.value===0;
+  const note=[];
+  if(pagaende&&inl<totalt)note.push(`Bara ${inl} av ${totalt} ledamöter är inlästa än så länge. Siffrorna gäller dem och blir rättvisande först när alla är hämtade.`);
+  if(pagaende){const v=Object.entries(D.voteringar).sort().pop();if(v)note.push(`Riksdagen har haft ${v[1]} voteringar under riksmötet ${v[0]}.`)}
+  $('note').hidden=!note.length;$('note').textContent=note.join(' ');
+};
+$('head').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k===sortKey)dir=-dir;else{sortKey=k;dir=k==='namn'?1:-1}render();$('head').querySelector(`[data-k="${k}"]`).focus()});
+sel.addEventListener('change',render);
+render();
+$('foot').textContent=`Uppdaterad ${D.hamtat}. Källa: Sveriges riksdag.`;
+}
+</script>
+</body>
+</html>

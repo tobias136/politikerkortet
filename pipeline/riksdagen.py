@@ -137,6 +137,13 @@ def vote_tally(iid: str, rm: str) -> dict:
     return {**tally, "totalt": total, "narvaro": round(present / total, 4) if total else None}
 
 
+def antal_voteringar(rm: str) -> int:
+    """Hur många voteringar riksdagen har haft under ett riksmöte."""
+    data = get_json("voteringlista", rm=rm, gruppering="votering_id", sz=100000)
+    vl = data.get("voteringlista") or {}
+    return len(as_list(vl.get("votering")))
+
+
 def period_stats(iid: str, start: str, end: str) -> dict:
     stats: dict = {"from": start, "tom": end}
     for doktyp, key in DOKTYPER.items():

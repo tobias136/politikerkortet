@@ -46,6 +46,10 @@ def main() -> int:
         assert r.returncode == 0, "bygget misslyckades"
         site = dst / "site"
         assert (site / "index.html").exists() and (site / "settings.js").exists()
+        ph = (site / "partier.html").read_text(encoding="utf-8")
+        pd = json.loads(ph.split('id="parti-data">', 1)[1].split("</script>", 1)[0])
+        assert pd["perioder"] and all(r["personer"] > 0 for r in pd["perioder"][0]["rader"]), pd
+        assert "T4" not in json.dumps(pd)  # statsrådet räknas inte i pågående period
         pages = sorted(p.name for p in (site / "p").glob("*.html"))
         assert pages == ["0222691314314.html", "T1.html", "T2.html", "T3.html", "T4.html"], pages
         t1 = (site / "p" / "T1.html").read_text(encoding="utf-8")
