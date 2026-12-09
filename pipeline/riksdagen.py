@@ -144,10 +144,61 @@ def antal_voteringar(rm: str) -> int:
     return len(as_list(vl.get("votering")))
 
 
+def list_documents(iid: str, doktyp: str, start: str, end: str, sz: int = 200) -> list[dict]:
+    """Alla dokument av en typ där personen förekommer, med roller (dokintressent)."""
+    out, sida = [], 1
+    while True:
+        data = get_json("dokumentlista", iid=iid, doktyp=doktyp, sz=sz, p=sida, **{"from": start, "tom": end})
+        dl = data.get("dokumentlista") or {}
+        out += as_list(dl.get("dokument"))
+        if sida >= int(dl.get("@sidor") or 1):
+            return out
+        sida += 1
+
+
+def roller(dok: dict, iid: str) -> set[str]:
+    intressenter = as_list(((dok.get("dokintressent") or {}).get("intressent")))
+    return {i.get("roll") for i in intressenter if i.get("intressent_id") == iid}
+
+
+def _datum(d: dict) -> date | None:
+    try:
+        return date.fromisoformat((d.get("datum") or "")[:10])
+    except ValueError:
+        return None
+
+
+def fragor_och_svar(iid: str, start: str, end: str) -> dict:
+    """Skilj på frågor och interpellationer personen ställt och sådana som ställts till personen.
+
+    För statsråd räknas också svar på skriftliga frågor och tiden från fråga till svar.
+    Frågan och svaret har samma riksmöte och nummer.
+    """
+    fr = list_documents(iid, "fr", start, end)
+    ip = list_documents(iid, "ip", start, end)
+    res = {"fragor": sum("undertecknare" in roller(d, iid) for d in fr),
+           "interpellationer": sum("undertecknare" in roller(d, iid) for d in ip)}
+    till_fr = [d for d in fr if "stalldtill" in roller(d, iid)]
+    till_ip = [d for d in ip if "stalldtill" in roller(d, iid)]
+    if not till_fr and not till_ip:
+        return res
+    svar = {(d.get("rm"), str(d.get("nummer"))): d for d in list_documents(iid, "frs", start, end)}
+    dagar = []
+    for f in till_fr:
+        s = svar.get((f.get("rm"), str(f.get("nummer"))))
+        if s and _datum(f) and _datum(s):
+            dagar.append((_datum(s) - _datum(f)).days)
+    dagar.sort()
+    res["statsrad"] = {"fragor_till": len(till_fr), "besvarade": len(svar),
+                       "svarstid_median": dagar[len(dagar) // 2] if dagar else None,
+                       "interpellationer_till": len(till_ip)}
+    return res
+
+
 def period_stats(iid: str, start: str, end: str) -> dict:
     stats: dict = {"from": start, "tom": end}
-    for doktyp, key in DOKTYPER.items():
-        stats[key] = count_documents(iid, doktyp, start, end)
+    stats["motioner"] = count_documents(iid, "mot", start, end)
+    stats.update(fragor_och_svar(iid, start, end))
     per_rm = {}
     for rm in riksmoten(start, end):
         per_rm[rm] = {"anforanden": count_speeches(iid, rm), "voteringar": vote_tally(iid, rm)}

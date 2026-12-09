@@ -7,6 +7,7 @@ personer hoppas över om du inte anger --om.
     python pipeline/fetch_all.py                 # alla (tar en stund, API:et är långsamt)
     python pipeline/fetch_all.py --limit 10      # de tio första, för att testa
     python pipeline/fetch_all.py --only 0222691314314
+    python pipeline/fetch_all.py --snabb         # alla, via färdiga dataset (rekommenderas)
 
 Källa: Sveriges riksdag.
 """
@@ -48,6 +49,27 @@ def fetch_one(p: dict) -> dict:
     return {"kalla": "Sveriges riksdag", "hamtat": date.today().isoformat(), "person": p, "perioder": perioder}
 
 
+def var_statsrad(p: dict, start: str, slut: str) -> bool:
+    return any(u.get("typ") == "Departement" and (u.get("from") or "")[:10] <= slut and (not u.get("tom") or u["tom"][:10] >= start)
+               for u in p.get("uppdrag", []))
+
+
+def fetch_one_snabb(p: dict) -> dict:
+    """Bara personuppgifter och periodgränser. Siffrorna fylls i från dataset av sagt_och_gjort.py.
+    Statsråd hämtar frågor och svar via API:et, eftersom de inte finns i datasetet."""
+    perioder = []
+    for namn, start, slut in PERIODER:
+        if start > date.today().isoformat():
+            continue
+        per = {"period": namn, "from": start, "tom": slut}
+        if var_statsrad(p, start, slut):
+            st = riksdagen.fragor_och_svar(p["intressent_id"], start, slut).get("statsrad")
+            if st:
+                per["statsrad"] = st
+        perioder.append(per)
+    return {"kalla": "Sveriges riksdag", "hamtat": date.today().isoformat(), "person": p, "perioder": perioder}
+
+
 def write_overview(people: list[dict]) -> None:
     """Riksdagen som helhet: mandat per parti och antal voteringar per riksmöte."""
     mandat: dict[str, int] = {}
@@ -69,6 +91,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--limit", type=int, help="Hämta bara så här många personer")
     ap.add_argument("--only", action="append", default=[], help="Hämta bara detta intressent-id (kan upprepas)")
     ap.add_argument("--om", action="store_true", help="Hämta om personer som redan finns")
+    ap.add_argument("--snabb", action="store_true",
+                    help="Använd riksdagens färdiga dataset för voteringar och Sagt och gjort (minuter i stället för timmar)")
     args = ap.parse_args(argv)
 
     OUT.mkdir(parents=True, exist_ok=True)
@@ -93,15 +117,22 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{len(people)} personer att hämta", file=sys.stderr)
     for n, p in enumerate(people, 1):
         target = OUT / f'{p["intressent_id"]}.json'
-        if target.exists() and not args.om:
+        if target.exists() and not args.om and not args.snabb:
             continue
         try:
-            data = fetch_one(p)
+            data = fetch_one_snabb(p) if args.snabb else fetch_one(p)
         except Exception as exc:  # fortsätt med nästa person
             print(f"  fel för {p.get('namn')}: {exc}", file=sys.stderr)
             continue
         target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"  {n}/{len(people)} {p['namn']} ({p['parti']})", file=sys.stderr)
+    if args.snabb:
+        import sagt_och_gjort
+        import voteringar
+        idag = date.today().isoformat()
+        rms = sorted({rm for _, start, slut in PERIODER if start <= idag for rm in riksdagen.riksmoten(start, min(slut, idag))})
+        voteringar.main([x for rm in rms for x in ("--rm", rm)])
+        sagt_och_gjort.main([])
     return 0
 
 

@@ -5,11 +5,13 @@ En statisk webbplats med en profilsida per riksdagsledamot och statsråd, samt e
 ## Snabbstart
 
 ```bash
-python pipeline/fetch_all.py --limit 10   # hämta tio ledamöter för att testa (kräver internet)
-python pipeline/fetch_all.py              # hämta alla, tar en stund
+python pipeline/fetch_all.py --snabb      # alla ledamöter via riksdagens färdiga dataset (rekommenderas)
+python pipeline/kalender.py               # kommande interpellationsdebatter, kör gärna dagligen
 python pipeline/build_site.py             # bygg site/
 python -m http.server -d site 8000        # titta på http://localhost:8000
 ```
+
+`--snabb` laddar ned voteringsdataset per riksmöte och datasetet Sagt och gjort i stället för att fråga API:et om varje person. Utan `--snabb` hämtas allt person för person, vilket tar timmar. `--limit 10` hämtar bara tio personer för att testa.
 
 Inga externa Python-paket behövs (Python 3.9+). `python tests/test_build.py` testar bygget med påhittade personer, utan nätverk.
 
@@ -17,14 +19,19 @@ Inga externa Python-paket behövs (Python 3.9+). `python tests/test_build.py` te
 
 | Sökväg | Innehåll |
 | --- | --- |
-| `templates/index.html` | Startsidan: lista, sökning, filter på parti, roll och valkrets |
+| `templates/index.html` | Startsidan: lista, sökning, filter på parti, roll, valkrets och utskott, sortering på närvaro och aktivitet |
+| `templates/partier.html` | Partisidan: närvaro, partilinje och riksdagsarbete per parti |
 | `templates/profil.html` | Mallen för varje profilsida |
 | `pipeline/riksdagen.py` | Anrop mot riksdagens öppna data |
 | `pipeline/fetch_all.py` | Hämtar alla tjänstgörande ledamöter och personerna i `data/extra_personer.json` |
+| `pipeline/voteringar.py` | Alla voteringar per riksmöte: närvaro och röster mot partilinjen. Sparas i `data/voteringar/` |
+| `pipeline/sagt_och_gjort.py` | Fyller i motioner, frågor, interpellationer, anföranden och talartid från datasetet Sagt och gjort |
+| `pipeline/kalender.py` | Kommande interpellationsdebatter kopplade till den som frågar och statsrådet som svarar. Sparas i `data/kalender.json` |
 | `pipeline/build_site.py` | Slår ihop riksdagsdata och redaktionellt innehåll, räknar betyg och bygger `site/` |
 | `pipeline/score.py` | Percentilbetyg 1–99 och vikter för beslut |
 | `pipeline/admin.py` | Administratörsinställningar, till exempel porträtt av eller på |
 | `data/riksdagen/` | Hämtad grunddata, en fil per person |
+| `data/voteringar/`, `data/oversikt.json`, `data/kalender.json` | Hämtad data om voteringar, mandat och kalender |
 | `data/redaktionellt/` | Granskat innehåll per person: beslut, händelser, prövade nyheter, uppdrag |
 | `data/arendekatalog.json` | Vikter och visningstider för beslut |
 | `site/` | Den färdiga sajten att ladda upp till en webbserver |

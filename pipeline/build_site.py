@@ -33,6 +33,8 @@ PARTIER = {
 ROLLGRUPP_PLURAL = {"Ledamot": "ledamöter", "Statsråd": "statsråd", "Talman": "talmän"}
 MIN_GRUPP = 2
 OVERSIKT: dict = {}  # fylls av main() från data/oversikt.json
+VOTER: dict = {}  # riksmöte -> personer, från data/voteringar/*.json
+KALENDER: dict = {}  # intressent_id -> kommande debatter, från data/kalender.json
 
 
 def read_json(path: Path):
@@ -60,6 +62,41 @@ def roll_of(person: dict) -> tuple[str, str]:
         if u.get("organ_kod") == "kam" and "talman" in (u.get("roll_kod") or "").lower() and active(u):
             return u.get("roll_kod"), "Talman"
     return "Riksdagsledamot", "Ledamot"
+
+
+UTSKOTTSROLLER = ("Ledamot", "Ordförande", "Vice ordförande", "Andre vice ordförande")
+
+
+def utskott(person: dict) -> list[dict]:
+    """Pågående platser i riksdagens utskott (ledamot eller presidium, inte suppleant)."""
+    out = []
+    for u in person.get("uppdrag", []):
+        namn = u.get("uppgift") if isinstance(u.get("uppgift"), str) else ""
+        if u.get("typ") == "uppdrag" and u.get("roll_kod") in UTSKOTTSROLLER and active(u) and namn.endswith("utskottet"):
+            out.append({"organ": namn, "roll": u["roll_kod"]})
+    return sorted(out, key=lambda x: x["organ"])
+
+
+def ledighet(person: dict) -> list[dict]:
+    """Ledigheter och ersättaruppdrag i kammaren, nyast först."""
+    out = []
+    for u in person.get("uppdrag", []):
+        if u.get("typ") != "kammaruppdrag":
+            continue
+        status, roll = u.get("status") or "", u.get("roll_kod") or ""
+        uppgift = u.get("uppgift") if isinstance(u.get("uppgift"), str) else ""
+        namn = re.sub(r"\s+\d{4}-\d{2}-\d{2}.*$", "", uppgift).strip()
+        if status == "Ledig" or status == "Ledig Ersättare":
+            text = "Ledig från riksdagsuppdraget" if status == "Ledig" else "Ledig från uppdraget som ersättare"
+            if namn:
+                text += f". Ersattes av {namn}"
+        elif status == "Ersättare":
+            text = ("Statsrådsersättare" if roll == "Statsrådsersättare" else "Ersättare") + (f" för {namn}" if namn else "")
+        else:
+            continue
+        out.append({"from": (u.get("from") or "")[:10], "tom": (u.get("tom") or "")[:10], "text": text,
+                    "pagaende": active(u)})
+    return sorted(out, key=lambda x: x["from"], reverse=True)
 
 
 def karriar(person: dict) -> list[dict]:
@@ -114,9 +151,12 @@ def auto_card(raw: dict, catalog: dict) -> dict:
     sasonger = []
     for p in raw.get("perioder", []):
         n = p.get("narvaro")
+        pl = partilinje_period(iid, p)
         sasonger.append({"period": p["period"], "roll": position if p is raw["perioder"][0] else "Riksdagsledamot",
+                         "mot_partiet": f'{pl["avvikelser"]} av {pl["med_linje"]}' if pl and pl["med_linje"] else None,
                          "motioner": p.get("motioner"), "fragor": p.get("fragor"), "interpellationer": p.get("interpellationer"),
-                         "anforanden": p.get("anforanden"), "narvaro": f"{round(n * 100)} %" if n is not None else None})
+                         "anforanden": p.get("anforanden"), "narvaro": f"{round(n * 100)} %" if n is not None else None,
+                         "talartid": f'{round(p["talartid_s"] / 60)} min' if p.get("talartid_s") else None})
     if grupp == "Statsråd":
         for s in sasonger[:1]:
             s["ej_tillamplig"] = not any(s.get(k) for k in ("motioner", "fragor", "interpellationer", "anforanden"))
@@ -135,8 +175,12 @@ def auto_card(raw: dict, catalog: dict) -> dict:
                     "aktivitet": aktivitet_value(raw.get("perioder", []))},
         "_ra": raw["perioder"][0] if raw.get("perioder") else {},
         "sasonger": sasonger,
-        "sasonger_not": "Motioner, frågor och interpellationer räknar dokument där personen står som författare eller medförfattare. Närvaro är andelen voteringar med ja, nej eller avstår.",
+        "sasonger_not": "Motioner, frågor och interpellationer räknar dokument där personen står som författare eller medförfattare. Närvaro är andelen voteringar med ja, nej eller avstår. Röster mot partiet räknar voteringar där personen röstade annorlunda än flertalet i sitt parti.",
         "sasonger_kalla": [1],
+        "ledighet": ledighet(P), "utskott": utskott(P),
+        "partilinje": [x for x in (partilinje_period(iid, p) for p in raw.get("perioder", [])) if x],
+        "statsrad_svar": [{"period": p["period"], **p["statsrad"]} for p in raw.get("perioder", []) if p.get("statsrad")],
+        "kalender": [k for k in KALENDER.get(iid, []) if k.get("datum", "") >= TODAY],
         "karriar": karriar(P), "arenden": [], "utan_anmarkning": [], "tidslinje": [], "uppdrag": [], "provningslogg": [],
         "kallor": kallor,
     }
@@ -222,7 +266,7 @@ def score_group(cards: list[dict], catalog: dict) -> None:
             for key, namn, mater in ATTR:
                 a = {"id": key, "namn": namn, "underlag": mater, "betyg": None}
                 if key in ("narvaro", "aktivitet") and grupp == "Statsråd":
-                    a.update(status="Mäts inte för statsråd", orsak="Statsråd röstar inte i riksdagen och skriver inte motioner. En ersättare har deras plats i kammaren.")
+                    a.update(status="Mäts inte för statsråd", orsak="Statsråd röstar inte i riksdagen och skriver inte motioner. En ersättare har deras plats i kammaren. Hur statsrådet svarar på riksdagens frågor visas under Riksdagsarbete.")
                 elif key in ("narvaro", "aktivitet"):
                     b = scores[key].get(iid)
                     if b is None:
@@ -248,13 +292,15 @@ def merge_editorial(card: dict, ed: dict) -> dict:
         full = dict(ed)
         full["person"] = {**ed["person"], "bild_url": card["person"].get("bild_url") or ed["person"].get("bild_url")}
         full["meta"] = {**card["meta"], **ed["meta"], "granskad": True}
+        for k in ("ledighet", "utskott", "partilinje", "statsrad_svar", "kalender"):
+            full.setdefault(k, card.get(k, []))
         full["meta"].setdefault("rollgrupp_plural", ROLLGRUPP_PLURAL.get(full["meta"].get("rollgrupp"), "personer"))
         # Fyll i anföranden och närvaro från API:et där den redaktionella filen saknar dem
         fetched = {s["period"]: s for s in card.get("sasonger", [])}
         for s in full.get("sasonger", []):
             f = fetched.get(s["period"])
             if f and not s.get("ej_tillamplig"):
-                for k in ("anforanden", "narvaro"):
+                for k in ("anforanden", "narvaro", "mot_partiet"):
                     if s.get(k) is None:
                         s[k] = f.get(k)
         return full
@@ -277,6 +323,13 @@ def main() -> int:
     oversikt = ROOT / "data" / "oversikt.json"
     OVERSIKT.clear()
     OVERSIKT.update(read_json(oversikt) if oversikt.exists() else {})
+    kal = ROOT / "data" / "kalender.json"
+    KALENDER.clear()
+    KALENDER.update(read_json(kal).get("personer", {}) if kal.exists() else {})
+    VOTER.clear()
+    for f in sorted((ROOT / "data" / "voteringar").glob("*.json")):
+        v = read_json(f)
+        VOTER[v["rm"]] = v["personer"]
     cards: dict[str, dict] = {}
     raws = []
     raw_by_iid: dict[str, dict] = {}
@@ -314,6 +367,7 @@ def main() -> int:
                       "beslut": sum(1 for a in c.get("arenden", []) if catalog_weight(catalog, a) > 0),
                       "handelser": len(c.get("tidslinje", [])),
                       "statsrad": c["meta"].get("rollgrupp") == "Statsråd",
+                      "utskott": [u["organ"] for u in c.get("utskott", [])],
                       "perioder": index_perioder(raw_by_iid.get(iid))})
     index.sort(key=lambda r: (r["namn"].split()[-1], r["namn"]))
     alla_perioder = sorted({k for r in index for k in r["perioder"]}, reverse=True)
@@ -337,10 +391,33 @@ def index_perioder(raw: dict | None) -> dict[str, dict]:
             v = rm.get("voteringar") or {}
             rost += sum(v.get(k, 0) for k in ("Ja", "Nej", "Avstår"))
             moj += v.get("totalt", 0)
+        pl = partilinje_period(raw["person"]["intressent_id"], p)
         out[p["period"]] = {"narvaro": round(rost / moj, 4) if moj else None, "rostade": rost, "mojliga": moj,
+                            "mot_partiet": pl["andel"] if pl else None, "avvikelser": pl["avvikelser"] if pl else None,
+                            "med_linje": pl["med_linje"] if pl else None,
                             "aktivitet": sum(p.get(k) or 0 for k in ("anforanden", "motioner", "fragor", "interpellationer")),
                             **{k: p.get(k) or 0 for k in ("anforanden", "motioner", "fragor", "interpellationer")}}
     return out
+
+
+def partilinje_period(iid: str, period: dict) -> dict | None:
+    """Röster mot partilinjen för en person under en mandatperiod, om voteringsdata finns."""
+    med = avv = 0
+    exempel = []
+    hittad = False
+    for rm in (period.get("riksmoten") or {}):
+        p = VOTER.get(rm, {}).get(iid)
+        if p is None:
+            continue
+        hittad = True
+        med += p.get("med_linje", 0)
+        avv += p.get("avvikelser", 0)
+        exempel += p.get("exempel", [])
+    if not hittad:
+        return None
+    exempel.sort(key=lambda e: e.get("datum") or "", reverse=True)
+    return {"period": period["period"], "med_linje": med, "avvikelser": avv,
+            "andel": round(avv / med, 4) if med else None, "exempel": exempel[:8]}
 
 
 NYCKLAR = ("motioner", "anforanden", "fragor", "interpellationer")
@@ -359,6 +436,10 @@ def partier_data(raws: list[dict]) -> dict:
             rad = perioder.setdefault(p["period"], {}).setdefault(parti, {
                 "personer": 0, "rostade": 0, "mojliga": 0, **{k: 0 for k in NYCKLAR}})
             rad["personer"] += 1
+            pl = partilinje_period(raw["person"]["intressent_id"], p)
+            if pl:
+                rad["med_linje"] = rad.get("med_linje", 0) + pl["med_linje"]
+                rad["avvikelser"] = rad.get("avvikelser", 0) + pl["avvikelser"]
             for k in NYCKLAR:
                 rad[k] += p.get(k) or 0
             for rm in (p.get("riksmoten") or {}).values():
@@ -375,6 +456,8 @@ def partier_data(raws: list[dict]) -> dict:
                           "mandat": mandat.get(kort) if period == max(perioder) else None,
                           "narvaro": round(r["rostade"] / r["mojliga"], 4) if r["mojliga"] else None,
                           "rostade": r["rostade"], "mojliga": r["mojliga"],
+                          "linje": round(1 - r["avvikelser"] / r["med_linje"], 4) if r.get("med_linje") else None,
+                          "med_linje": r.get("med_linje", 0), "avvikelser": r.get("avvikelser", 0),
                           **{k: r[k] for k in NYCKLAR},
                           **{f"{k}_per": round(r[k] / r["personer"], 1) for k in NYCKLAR}})
         rader.sort(key=lambda x: -(x["mandat"] or x["personer"]))

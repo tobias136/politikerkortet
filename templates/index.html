@@ -38,7 +38,7 @@ a{color:var(--link)}
 .wrap{max-width:1120px;margin:0 auto;padding:24px max(16px,3vw) 48px}
 .intro h1{font-size:clamp(30px,4vw,40px);padding-bottom:8px;border-bottom:1px solid var(--line)}
 .intro p{color:var(--mut);margin:10px 0 0;max-width:66ch}
-.filters{display:grid;gap:12px;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));margin:22px 0 10px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:3px}
+.filters{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));margin:22px 0 10px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:3px}
 @media(max-width:760px){.filters{grid-template-columns:minmax(0,1fr)}}
 .filters label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .filters input,.filters select{font:16px "IBM Plex Sans",sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:2px;background:var(--bg);color:var(--ink)}
@@ -61,6 +61,7 @@ a{color:var(--link)}
     <label for="parti">Parti<select id="parti"><option value="">Alla partier</option></select></label>
     <label for="roll">Roll<select id="roll"><option value="">Alla roller</option></select></label>
     <label for="valkrets">Valkrets<select id="valkrets"><option value="">Alla valkretsar</option></select></label>
+    <label for="utskott">Utskott<select id="utskott"><option value="">Alla utskott</option></select></label>
     <label for="sort">Sortera efter<select id="sort">
       <option value="namn">Namn</option>
       <option value="narvaro">Närvaro vid voteringar</option>
@@ -69,6 +70,7 @@ a{color:var(--link)}
       <option value="motioner">Motioner</option>
       <option value="fragor">Skriftliga frågor</option>
       <option value="interpellationer">Interpellationer</option>
+      <option value="mot_partiet">Röster mot partiet</option>
     </select></label>
     <label for="period">Mandatperiod<select id="period"></select></label>
     <label for="dir">Ordning<select id="dir"><option value="-1">Högst först</option><option value="1">Lägst först</option></select></label>
@@ -113,26 +115,28 @@ const partyName=Object.fromEntries(P.map(p=>[p.parti_kort,p.parti]));
 fill('parti',uniq(p=>p.parti_kort),k=>`${partyName[k]} (${k})`);
 fill('roll',uniq(p=>p.position));
 fill('valkrets',uniq(p=>p.valkrets));
+fill('utskott',[...new Set(P.flatMap(p=>p.utskott||[]))].sort((a,b)=>a.localeCompare(b,'sv')));
 fill('period',D.perioder||[],(v,i)=>v);
 if($('period').options.length)$('period').options[0].textContent+=' (pågående)';
-const ETIKETT={narvaro:'Närvaro',aktivitet:'Aktivitet',anforanden:'anföranden',motioner:'motioner',fragor:'skriftliga frågor',interpellationer:'interpellationer'};
+const ETIKETT={mot_partiet:'mot partiet',narvaro:'Närvaro',aktivitet:'Aktivitet',anforanden:'anföranden',motioner:'motioner',fragor:'skriftliga frågor',interpellationer:'interpellationer'};
 const norm=s=>s.toLocaleLowerCase('sv').normalize('NFD').replace(/[̀-ͯ]/g,'');
 let saved={};try{saved=JSON.parse(localStorage.getItem('pk-filter')||'{}')}catch(e){}
-for(const k of ['q','parti','roll','valkrets','sort','period','dir']) if(saved[k]&&[...($(k).options||[{value:saved[k]}])].some(o=>o.value===saved[k])) $(k).value=saved[k];
+for(const k of ['q','parti','roll','valkrets','utskott','sort','period','dir']) if(saved[k]&&[...($(k).options||[{value:saved[k]}])].some(o=>o.value===saved[k])) $(k).value=saved[k];
 $('granskad').checked=!!saved.granskad;
 
 const render=()=>{
-  const q=norm($('q').value.trim()),pa=$('parti').value,ro=$('roll').value,vk=$('valkrets').value,gr=$('granskad').checked;
+  const q=norm($('q').value.trim()),pa=$('parti').value,ro=$('roll').value,vk=$('valkrets').value,ut=$('utskott').value,gr=$('granskad').checked;
   const so=$('sort').value,pe=$('period').value,di=+$('dir').value;
   $('period').disabled=$('dir').disabled=so==='namn';
-  try{localStorage.setItem('pk-filter',JSON.stringify({q:$('q').value,parti:pa,roll:ro,valkrets:vk,granskad:gr,sort:so,period:pe,dir:String(di)}))}catch(e){}
+  try{localStorage.setItem('pk-filter',JSON.stringify({q:$('q').value,parti:pa,roll:ro,valkrets:vk,utskott:ut,granskad:gr,sort:so,period:pe,dir:String(di)}))}catch(e){}
   const pagaende=pe===(D.perioder||[])[0];
-  const val=p=>{if(so==='namn')return null;if(p.statsrad&&pagaende&&(so==='narvaro'||so==='aktivitet'))return null;const r=(p.perioder||{})[pe];return r?r[so]:null};
-  let hits=P.filter(p=>(!q||norm(p.namn).includes(q))&&(!pa||p.parti_kort===pa)&&(!ro||p.position===ro)&&(!vk||p.valkrets===vk)&&(!gr||p.granskad));
+  const val=p=>{if(so==='namn')return null;if(p.statsrad&&pagaende&&(so==='narvaro'||so==='aktivitet'||so==='mot_partiet'))return null;const r=(p.perioder||{})[pe];return r?r[so]:null};
+  let hits=P.filter(p=>(!q||norm(p.namn).includes(q))&&(!pa||p.parti_kort===pa)&&(!ro||p.position===ro)&&(!vk||p.valkrets===vk)&&(!ut||(p.utskott||[]).includes(ut))&&(!gr||p.granskad));
   if(so!=='namn')hits=[...hits].sort((a,b)=>{const x=val(a),y=val(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (x-y)*di});
   const met=p=>{if(so==='namn')return '';const v=val(p),r=(p.perioder||{})[pe];
     if(v==null)return `<span class="met na">${p.statsrad&&pagaende?'Mäts inte<small>statsråd</small>':'Ingen uppgift<small>för perioden</small>'}</span>`;
     if(so==='narvaro')return `<span class="met">${Math.round(v*100)} %<small>${r.rostade} av ${r.mojliga} voteringar</small></span>`;
+    if(so==='mot_partiet')return `<span class="met">${(v*100).toLocaleString('sv-SE',{maximumFractionDigits:1})} %<small>${r.avvikelser} av ${r.med_linje} röster</small></span>`;
     if(so==='aktivitet')return `<span class="met" title="${r.anforanden} anföranden, ${r.motioner} motioner, ${r.fragor} skriftliga frågor, ${r.interpellationer} interpellationer">${v}<small>insatser totalt</small></span>`;
     return `<span class="met">${v}<small>${ETIKETT[so]}</small></span>`};
   $('count').textContent=`${hits.length} av ${P.length} politiker`;
@@ -142,7 +146,7 @@ const render=()=>{
     :`<li class="empty">Ingen politiker matchar filtren. <button type="button" id="reset2" style="font:inherit;color:var(--link);background:none;border:0;cursor:pointer;text-decoration:underline">Rensa filter</button></li>`;
   $('reset2')?.addEventListener('click',reset);
 };
-const reset=()=>{for(const k of ['q','parti','roll','valkrets'])$(k).value='';$('sort').value='namn';$('dir').value='-1';if($('period').options.length)$('period').selectedIndex=0;$('granskad').checked=false;render();$('q').focus()};
+const reset=()=>{for(const k of ['q','parti','roll','valkrets','utskott'])$(k).value='';$('sort').value='namn';$('dir').value='-1';if($('period').options.length)$('period').selectedIndex=0;$('granskad').checked=false;render();$('q').focus()};
 $('filters').addEventListener('input',render);
 $('filters').addEventListener('submit',e=>e.preventDefault());
 $('reset').addEventListener('click',reset);
