@@ -15,11 +15,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans
 h1,h2{font-family:"IBM Plex Serif",Georgia,serif;font-weight:700;line-height:1.15;margin:0;text-wrap:balance}
 a{color:var(--link)}
 .bar{background:var(--card);border-bottom:1px solid var(--line)}
-.bar .in{max-width:1120px;margin:0 auto;padding:12px max(16px,3vw);display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline}
-.brand{font-family:"IBM Plex Serif",Georgia,serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
-.bar p{margin:0;color:var(--mut);font-size:15px;flex-basis:100%}
+.bar .in{max-width:1120px;margin:0 auto;padding:8px max(16px,3vw);display:flex;flex-wrap:wrap;gap:0 20px;align-items:center}
+.brand{font-family:"IBM Plex Serif",Georgia,serif;font-weight:700;font-size:19px;color:var(--ink);text-decoration:none;padding:10px 0}
+.brand:focus-visible,.tabs a:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
+.bar p{margin:0 0 8px;color:var(--mut);font-size:15px;flex-basis:100%}
 .tabs{display:flex;gap:4px}
-.tabs a{padding:6px 12px;border-radius:2px;text-decoration:none;font-weight:600;font-size:16px;color:var(--ink)}
+.tabs a{padding:9px 12px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-weight:600;font-size:16px;color:var(--ink)}
 .tabs a[aria-current]{background:var(--bg);box-shadow:inset 0 -3px 0 var(--link)}
 .tabs a:hover{color:var(--link)}
 .wrap{max-width:1120px;margin:0 auto;padding:24px max(16px,3vw) 48px}
@@ -71,7 +72,7 @@ tbody tr:last-child>*{border-bottom:0}
   <p class="note" id="note" hidden></p>
 
   <p class="swipe">Svep i tabellen för att se fler kolumner.</p>
-  <div class="pc"><div class="tw"><table>
+  <div class="pc"><div class="tw" tabindex="0" role="region" aria-label="Tabell över partierna. Rulla i sidled för fler kolumner."><table>
     <caption class="sr" style="position:absolute;left:-9999px">Riksdagsarbete per parti</caption>
     <thead><tr id="head"></tr></thead>
     <tbody id="rows"></tbody>

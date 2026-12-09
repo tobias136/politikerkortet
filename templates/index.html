@@ -28,18 +28,26 @@ a{color:var(--link)}
 
 <style>
 .bar{background:var(--card);border-bottom:1px solid var(--line)}
-.bar .in{max-width:1120px;margin:0 auto;padding:12px max(16px,3vw);display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline}
-.brand{font-family:"IBM Plex Serif",Georgia,serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
-.bar p{margin:0;color:var(--mut);font-size:15px;flex-basis:100%}
+.bar .in{max-width:1120px;margin:0 auto;padding:8px max(16px,3vw);display:flex;flex-wrap:wrap;gap:0 20px;align-items:center}
+.brand{font-family:"IBM Plex Serif",Georgia,serif;font-weight:700;font-size:19px;color:var(--ink);text-decoration:none;padding:10px 0}
+.brand:focus-visible,.tabs a:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
+.bar p{margin:0 0 8px;color:var(--mut);font-size:15px;flex-basis:100%}
 .tabs{display:flex;gap:4px}
-.tabs a{padding:6px 12px;border-radius:2px;text-decoration:none;font-weight:600;font-size:16px;color:var(--ink)}
+.tabs a{padding:9px 12px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-weight:600;font-size:16px;color:var(--ink)}
 .tabs a[aria-current]{background:var(--bg);box-shadow:inset 0 -3px 0 var(--link)}
 .tabs a:hover{color:var(--link)}
 .wrap{max-width:1120px;margin:0 auto;padding:24px max(16px,3vw) 48px}
 .intro h1{font-size:clamp(30px,4vw,40px);padding-bottom:8px;border-bottom:1px solid var(--line)}
 .intro p{color:var(--mut);margin:10px 0 0;max-width:66ch}
-.filters{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));margin:22px 0 10px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:3px}
-@media(max-width:760px){.filters{grid-template-columns:minmax(0,1fr)}}
+.filters{display:grid;gap:12px;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));margin:22px 0 10px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:3px}
+.more{grid-column:1/-1;border-top:1px solid var(--line);padding-top:6px}
+.more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;font-size:15px;color:var(--link);list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary::before{content:"+";display:inline-block;width:20px;font-weight:700}
+.more[open] summary::before{content:"\2212"}
+.more summary:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.more .grid{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}
+@media(max-width:760px){.filters,.more .grid{grid-template-columns:minmax(0,1fr)}}
 .filters label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
 .filters input,.filters select{font:16px "IBM Plex Sans",sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:2px;background:var(--bg);color:var(--ink)}
 .filters input:focus-visible,.filters select:focus-visible{outline:3px solid var(--link);outline-offset:1px}
@@ -53,28 +61,33 @@ a{color:var(--link)}
 <main class="wrap">
   <section class="intro">
     <h1>Alla politiker</h1>
-    <p id="intro">Sök på namn eller filtrera på parti, roll och valkrets. Varje profil är uppbyggd på samma sätt och visar varifrån uppgifterna kommer.</p>
+    <p id="intro">Sök på namn eller filtrera på parti och roll. Under fler filter går det att välja valkrets och utskott och sortera på närvaro och aktivitet. Alla profiler är uppbyggda på samma sätt och visar varifrån uppgifterna kommer.</p>
   </section>
 
   <form class="filters" id="filters" role="search" aria-label="Filtrera politiker">
     <label for="q">Namn<input id="q" type="search" placeholder="Till exempel Andersson" autocomplete="off"></label>
     <label for="parti">Parti<select id="parti"><option value="">Alla partier</option></select></label>
     <label for="roll">Roll<select id="roll"><option value="">Alla roller</option></select></label>
-    <label for="valkrets">Valkrets<select id="valkrets"><option value="">Alla valkretsar</option></select></label>
-    <label for="utskott">Utskott<select id="utskott"><option value="">Alla utskott</option></select></label>
-    <label for="sort">Sortera efter<select id="sort">
-      <option value="namn">Namn</option>
-      <option value="narvaro">Närvaro vid voteringar</option>
-      <option value="aktivitet">Aktivitet, alla insatser</option>
-      <option value="anforanden">Anföranden</option>
-      <option value="motioner">Motioner</option>
-      <option value="fragor">Skriftliga frågor</option>
-      <option value="interpellationer">Interpellationer</option>
-      <option value="mot_partiet">Röster mot partiet</option>
-    </select></label>
-    <label for="period">Mandatperiod<select id="period"></select></label>
-    <label for="dir">Ordning<select id="dir"><option value="-1">Högst först</option><option value="1">Lägst först</option></select></label>
-    <label class="check" for="granskad"><input id="granskad" type="checkbox"> Visa bara profiler som är redaktionellt granskade</label>
+    <details class="more" id="more">
+      <summary><span id="more-t">Fler filter och sortering</span></summary>
+      <div class="grid">
+        <label for="valkrets">Valkrets<select id="valkrets"><option value="">Alla valkretsar</option></select></label>
+        <label for="utskott">Utskott<select id="utskott"><option value="">Alla utskott</option></select></label>
+        <label for="sort">Sortera efter<select id="sort">
+          <option value="namn">Namn</option>
+          <option value="narvaro">Närvaro vid voteringar</option>
+          <option value="aktivitet">Aktivitet, alla insatser</option>
+          <option value="anforanden">Anföranden</option>
+          <option value="motioner">Motioner</option>
+          <option value="fragor">Skriftliga frågor</option>
+          <option value="interpellationer">Interpellationer</option>
+          <option value="mot_partiet">Röster mot partiet</option>
+        </select></label>
+        <label for="period">Mandatperiod<select id="period"></select></label>
+        <label for="dir">Ordning<select id="dir"><option value="-1">Högst först</option><option value="1">Lägst först</option></select></label>
+        <label class="check" for="granskad"><input id="granskad" type="checkbox"> Visa bara profiler som är redaktionellt granskade</label>
+      </div>
+    </details>
   </form>
   <p class="count"><span id="count" aria-live="polite"></span><button type="button" id="reset">Rensa filter</button></p>
 
@@ -84,10 +97,10 @@ a{color:var(--link)}
 .row a{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:3px;color:var(--ink);text-decoration:none;min-height:88px}
 .row a:hover{border-color:var(--link)}
 .row a:focus-visible{outline:3px solid var(--link);outline-offset:2px}
-.av{width:64px;height:64px;border-radius:3px;display:grid;place-items:center;color:#fff;font:700 22px "IBM Plex Serif",serif;overflow:hidden}
+.av{width:64px;height:64px;border-radius:3px;display:grid;flex:none;place-items:center;color:#fff;font:700 22px "IBM Plex Serif",serif;overflow:hidden}
 .av img{width:100%;height:100%;object-fit:cover}
-.nm{font-weight:700;font-size:18px;line-height:1.25}
-.sub{color:var(--mut);font-size:15px;line-height:1.4}
+.nm{display:block;font-weight:700;font-size:18px;line-height:1.25}
+.sub{display:block;color:var(--mut);font-size:15px;line-height:1.4}
 .st{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;padding:1px 7px;border:1px solid var(--mut);border-radius:2px;color:var(--mut)}
 .st.g{border-color:var(--ink);color:var(--ink)}
 .met{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;font-size:20px;line-height:1.2;white-space:nowrap}
@@ -139,19 +152,23 @@ const render=()=>{
     if(so==='mot_partiet')return `<span class="met">${(v*100).toLocaleString('sv-SE',{maximumFractionDigits:1})} %<small>${r.avvikelser} av ${r.med_linje} röster</small></span>`;
     if(so==='aktivitet')return `<span class="met" title="${r.anforanden} anföranden, ${r.motioner} motioner, ${r.fragor} skriftliga frågor, ${r.interpellationer} interpellationer">${v}<small>insatser totalt</small></span>`;
     return `<span class="met">${v}<small>${ETIKETT[so]}</small></span>`};
+  const aktiva=[ut,vk,so!=='namn'?so:'',gr?'1':''].filter(Boolean).length;
+  $('more-t').textContent=aktiva?`Fler filter och sortering (${aktiva} aktiva)`:'Fler filter och sortering';
+  if(aktiva&&!$('more').dataset.touched)$('more').open=true;
   $('count').textContent=`${hits.length} av ${P.length} politiker`;
   $('list').innerHTML=hits.length?hits.map(p=>{
     const img=S.visaPortratt!==false&&p.bild_url?`<img src="${esc(p.bild_url)}" alt="" onerror="this.remove()">`:'';
-    return `<li class="row"><a href="p/${esc(p.id)}.html"><span class="av" style="background:${esc(p.farg)}">${img||esc(p.initialer)}</span><span><span class="nm">${esc(p.namn)}</span><br><span class="sub">${esc(p.position)} · ${esc(p.parti)} (${esc(p.parti_kort)})${p.valkrets?' · '+esc(p.valkrets):''}</span><br><span class="st${p.granskad?' g':''}">${p.granskad?'Granskad':'Endast riksdagsdata'}</span></span>${met(p)}</a></li>`}).join('')
+    return `<li class="row"><a href="p/${esc(p.id)}.html"><span class="av" style="background:${esc(p.farg)}">${img||esc(p.initialer)}</span><span><span class="nm">${esc(p.namn)}</span><span class="sub">${esc(p.position)}, ${esc(p.parti)} (${esc(p.parti_kort)})</span>${p.valkrets?`<span class="sub">${esc(p.valkrets)}</span>`:''}${p.granskad?'<span class="st g">Granskad</span>':''}</span>${met(p)}</a></li>`}).join('')
     :`<li class="empty">Ingen politiker matchar filtren. <button type="button" id="reset2" style="font:inherit;color:var(--link);background:none;border:0;cursor:pointer;text-decoration:underline">Rensa filter</button></li>`;
   $('reset2')?.addEventListener('click',reset);
 };
 const reset=()=>{for(const k of ['q','parti','roll','valkrets','utskott'])$(k).value='';$('sort').value='namn';$('dir').value='-1';if($('period').options.length)$('period').selectedIndex=0;$('granskad').checked=false;render();$('q').focus()};
+$('more').addEventListener('toggle',()=>{$('more').dataset.touched='1'});
 $('filters').addEventListener('input',render);
 $('filters').addEventListener('submit',e=>e.preventDefault());
 $('reset').addEventListener('click',reset);
 const nG=P.filter(p=>p.granskad).length;
-$('foot').textContent=`${nG} av ${P.length} profiler är redaktionellt granskade. Övriga visar bara uppgifter från riksdagens öppna data. Uppdaterad ${D.hamtat}. Källa för riksdagsdata: Sveriges riksdag.`;
+$('foot').textContent=`${nG} av ${P.length} profiler är redaktionellt granskade. Profiler utan märket Granskad visar bara uppgifter från riksdagens öppna data. Uppdaterad ${D.hamtat}. Källa för riksdagsdata: Sveriges riksdag.`;
 if(P.length<10)$('intro').textContent+=' I den här förhandsvisningen finns bara de profiler som har byggts hittills. Resten fylls i när byggskriptet körs mot riksdagens öppna data.';
 render();
 }

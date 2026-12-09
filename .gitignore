@@ -3,3 +3,10 @@ __pycache__/
 *.pyc
 .DS_Store
 *.zip
+
+# Hämtad rådata, går att hämta igen
+data/riksdagen/
+data/voteringar/
+data/cache/
+data/oversikt.json
+data/kalender.json

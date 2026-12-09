@@ -22,7 +22,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans
 a{color:var(--link);text-underline-offset:2px}
 h1,h2,h3{font-family:"IBM Plex Serif",Georgia,serif;line-height:1.15;text-wrap:balance;margin:0}
 p{max-width:66ch}
-html{scroll-padding-top:76px;scroll-behavior:smooth}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -30,22 +30,30 @@ html{scroll-padding-top:76px;scroll-behavior:smooth}
 <body>
 
 <style>
-.bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
-.bar .in{max-width:1120px;margin:0 auto;padding:10px max(16px,3vw);display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
-.brand{color:var(--ink);text-decoration:none;font-family:"IBM Plex Serif",Georgia,serif;font-weight:700;font-size:18px;margin-right:8px}
-.bar nav{display:flex;flex-wrap:wrap;gap:2px 16px}
-.bar nav a{color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;padding:6px 0}
-.bar nav a:hover,.bar nav a:focus-visible{color:var(--link);text-decoration:underline}
-@media(max-width:700px){.bar{position:static}}
+.bar{background:var(--card);border-bottom:1px solid var(--line)}
+.bar .in{max-width:1120px;margin:0 auto;padding:8px max(16px,3vw);display:flex;flex-wrap:wrap;align-items:center;gap:0 20px}
+.brand{color:var(--ink);text-decoration:none;font-family:"IBM Plex Serif",Georgia,serif;font-weight:700;font-size:19px;padding:10px 0}
+.tabs{display:flex;gap:4px}
+.tabs a{padding:9px 12px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-weight:600;font-size:16px;color:var(--ink)}
+.tabs a:hover{color:var(--link)}
+.tabs a:focus-visible,.sec a:focus-visible,.brand:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
+.sec{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.sec nav{max-width:1120px;margin:0 auto;padding:0 max(8px,calc(3vw - 8px));display:flex;overflow-x:auto;scrollbar-width:thin}
+.sec a{flex:none;padding:12px 10px;min-height:44px;display:inline-flex;align-items:center;color:var(--mut);text-decoration:none;font-size:15px;font-weight:600;border-bottom:3px solid transparent}
+.sec a:hover{color:var(--ink)}
+.sec a[aria-current]{color:var(--ink);border-bottom-color:var(--link)}
+.skip{position:absolute;left:-9999px}.skip:focus{left:8px;top:8px;z-index:10;background:var(--card);padding:10px 14px;border:2px solid var(--link)}
 </style>
+<a class="skip" href="#om">Hoppa till innehållet</a>
 <header class="bar"><div class="in">
   <a class="brand" href="../index.html">Politikerkortet</a>
-  <nav aria-label="Avsnitt"><a href="../index.html">Alla politiker</a><a href="../partier.html">Partier</a><a href="#om">Sammanfattning</a><a href="#fakta">Faktaruta</a><a href="#bedomning">Bedömning</a><a href="#erfarenhet">Erfarenhet</a><a href="#riksdagsarbete">Riksdagsarbete</a><a href="#beslut">Beslut</a><a href="#handelser">Händelser</a><a href="#provat">Prövade nyheter</a><a href="#uppdrag">Uppdrag</a><a href="#kallor">Källor</a></nav>
+  <nav class="tabs" aria-label="Huvudmeny"><a href="../index.html">Politiker</a><a href="../partier.html">Partier</a></nav>
 </div></header>
+<div class="sec"><nav aria-label="Avsnitt på sidan"><a href="#profil">Profil</a><a href="#om">Sammanfattning</a><a href="#fakta">Faktaruta</a><a href="#bedomning">Bedömning</a><a href="#erfarenhet">Erfarenhet</a><a href="#riksdagsarbete">Riksdagsarbete</a><a href="#beslut">Beslut</a><a href="#handelser">Händelser</a><a href="#provat">Prövade nyheter</a><a href="#uppdrag">Uppdrag</a><a href="#kallor">Källor</a></nav></div>
 
 <style>
 .page{max-width:1120px;margin:0 auto;padding:18px max(16px,3vw) 48px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:980px){.page{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.page>*{grid-column:1}.page>.fact{grid-column:2;grid-row:1/span 14;position:sticky;top:76px}}
+@media(min-width:980px){.page{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.page>*{grid-column:1}.page>.fact{grid-column:2;grid-row:1/span 14;position:sticky;top:60px;max-height:calc(100vh - 72px);overflow-y:auto}}
 .pc{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:22px clamp(18px,3vw,28px)}
 .pc>h2{font-size:26px;font-weight:700;margin-bottom:6px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .lead{color:var(--mut);margin:0 0 14px;font-size:16px}
@@ -57,7 +65,9 @@ html{scroll-padding-top:76px;scroll-behavior:smooth}
 .avatar{overflow:hidden;position:relative;z-index:1;width:clamp(104px,14vw,140px);aspect-ratio:1;border-radius:3px;margin-top:calc(clamp(104px,14vw,140px) / -2);border:5px solid var(--card);background:var(--p);display:grid;place-items:center;color:#fff;font-weight:700;font-family:"IBM Plex Serif",serif;font-size:clamp(34px,4.5vw,46px);grid-row:1/span 2}
 .who h1{font-size:clamp(30px,4.2vw,42px);font-weight:700;margin-top:12px}
 .headline{margin:4px 0 0;font-size:19px}
-.loc{margin:4px 0 0;color:var(--mut);font-size:16px}
+.loc{margin:6px 0 0;color:var(--ink);font-size:16px;display:flex;flex-wrap:wrap;gap:2px 22px;max-width:none}
+.loc .k{color:var(--mut);font-size:14px;margin-right:4px}
+.loc .kv{white-space:normal}
 .loc a{white-space:nowrap}
 @media(max-width:560px){.who{grid-template-columns:minmax(0,1fr)}.avatar{grid-row:auto}.who h1{margin-top:4px}}
 .status{margin:0;padding:10px clamp(18px,3vw,28px);background:var(--soft);border-top:1px solid var(--line);font-size:15px;max-width:none}
@@ -81,9 +91,11 @@ html{scroll-padding-top:76px;scroll-behavior:smooth}
 .ft{width:100%;border-collapse:collapse;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);font-size:16px}
 .ft th,.ft td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .ft th{font-weight:600;width:52%}
-.ft tr.k th,.ft tr.k td{border-bottom:2px solid var(--ink)}
-.ft a{color:var(--ink);text-decoration-color:color-mix(in srgb,var(--link) 60%,transparent);text-decoration-thickness:1.5px}
-.ft a:hover,.ft a:focus-visible{color:var(--link)}
+.ft th a{color:var(--mut);text-decoration:none;display:block;padding:2px 0}
+.ft th a:hover,.ft th a:focus-visible{color:var(--ink);text-decoration:underline}
+.ft td>a{color:var(--ink);text-decoration-color:color-mix(in srgb,var(--link) 60%,transparent);text-decoration-thickness:1.5px}
+.ft a:focus-visible{outline:3px solid var(--link);outline-offset:1px}
+.ft td>a:hover{color:var(--link)}
 .ft td{font-variant-numeric:tabular-nums}
 .ft td>a,.ft td>span{font-weight:700}
 .ft small{display:block;color:var(--mut);font-size:14px;font-weight:400}
@@ -108,7 +120,8 @@ html{scroll-padding-top:76px;scroll-behavior:smooth}
 .attrs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
 .attrs b{font-size:17px}
 .attrs .u{color:var(--mut);font-size:15px}
-.attrs .why{grid-column:1/-1;font-size:15px;color:var(--mut)}
+.attrs .why{grid-column:1/-1;font-size:15px;color:var(--mut);margin-top:6px}
+@media(max-width:560px){.attrs li>div:first-child{display:contents}.attrs b{grid-column:1;grid-row:1;align-self:center}.attrs .u{grid-column:1/-1;grid-row:2}.attrs .pill,.attrs .score{grid-column:2;grid-row:1}}
 .pill{align-self:start;font-size:14px;font-weight:600;padding:3px 9px;border-radius:2px;border:1px solid var(--mut);color:var(--mut);white-space:nowrap}
 .score{font-size:30px;font-weight:700}
 .exp{list-style:none;margin:0;padding:0}
@@ -276,7 +289,7 @@ if(photo){const im=document.createElement('img');im.src=P.bild_url;im.alt=`Portr
 const G=D.meta.granskad!==false;
 $('name').textContent=P.namn;
 $('headline').textContent=P.rubrik;
-$('loc').innerHTML=[`${esc(P.parti)} (${esc(P.parti_kort)})`,esc(P.valkrets),P.fodd_ar?`Född ${esc(P.fodd_ar)}`:'',esc(P.titel),`<a href="${esc(P.kalla)}">Riksdagens ledamotssida</a>`,photo?'Foto: Sveriges riksdag':''].filter(Boolean).join(' · ');
+$('loc').innerHTML=[['Parti',`${esc(P.parti)} (${esc(P.parti_kort)})`],['Valkrets',esc(P.valkrets)],['Född',esc(P.fodd_ar)],['Yrke',esc(P.titel)],['Riksdagen',`<a href="${esc(P.kalla)}">Ledamotssida</a>`],photo?['Foto','Sveriges riksdag']:null].filter(x=>x&&x[1]).map(([k,v])=>`<span class="kv"><span class="k">${k}</span> ${v}</span>`).join('');
 $('status').textContent=`${D.meta.status} ${G?'':'Beslut, händelser och nyheter om personen är inte granskade ännu. '}${D.meta.kommentar_not}${photo?'':' Porträttet är en platshållare.'}`;
 
 const s1=`${P.namn} är ${P.ingress_roll}.`;
@@ -301,7 +314,7 @@ const rows=[
  ['#uppdrag','Uppdrag',L('#uppdrag',D.uppdrag.length),'Belagda uppdrag och erkännanden'],
  ['#kallor','Källor',L('#kallor',D.kallor.length),`Uppdaterad ${pd(D.meta.hamtat).getDate()} ${mon[pd(D.meta.hamtat).getMonth()]} ${pd(D.meta.hamtat).getFullYear()}`]
 ];
-$('fact').innerHTML=rows.map(([h,k,v,n,key,raw])=>`<tr${key?' class="k"':''}><th scope="row">${L(h,k)}</th><td>${v}${n?`<small>${raw?n:esc(n)}</small>`:''}</td></tr>`).join('');
+$('fact').innerHTML=rows.map(([h,k,v,n,key,raw])=>`<tr><th scope="row">${L(h,k)}</th><td>${v}${n?`<small>${raw?n:esc(n)}</small>`:''}</td></tr>`).join('');
 
 $('g-lead').textContent=`Varje betyg 1–99 jämför politikern med andra i samma roll, här ${D.meta.rollgrupp_antal} ${D.meta.rollgrupp_plural||'personer'}. Där betyg saknas står skälet.`;
 $('rk-lead').textContent=D.meta.rollgrupp==='Statsråd'?'Per mandatperiod. Statsråd röstar inte i kammaren och skriver sällan motioner.':'Per mandatperiod.';
@@ -353,6 +366,16 @@ $('u-list').innerHTML=D.uppdrag.length?'':`<li>${G?'Inga registrerade.':'Inte gr
 if(D.uppdrag.length)$('u-list').innerHTML=D.uppdrag.map(u=>`<li>${esc(u.text)}, ${esc(u.period)}. <span class="src">${esc(u.markning)}. Källa: ${srcs(u.kalla)}</span></li>`).join('');
 $('s-sum').textContent=`Visa alla ${D.kallor.length} källor`;
 $('s-list').innerHTML=D.kallor.map((k,i)=>`<li id="k${i}"><a href="${esc(k.url)}">${esc(k.titel)}</a></li>`).join('');
+}
+</script>
+<script>
+document.querySelectorAll('.scroll').forEach(e=>{e.tabIndex=0;e.setAttribute('role','region');e.setAttribute('aria-label','Tabell. Rulla i sidled för fler kolumner.')});
+{
+  const links=[...document.querySelectorAll('.sec a')],byId=Object.fromEntries(links.map(a=>[a.hash.slice(1),a]));
+  const targets=links.map(a=>document.getElementById(a.hash.slice(1))).filter(Boolean);
+  const mark=id=>links.forEach(a=>{const on=a===byId[id];on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');if(on){const n=a.parentElement;if(a.offsetLeft<n.scrollLeft||a.offsetLeft+a.offsetWidth>n.scrollLeft+n.clientWidth)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2}});
+  const pick=()=>{let cur=targets[0];for(const t of targets){if(t.getBoundingClientRect().top<=90)cur=t}if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)cur=targets[targets.length-1];mark(cur.id)};
+  let tick=false;addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(()=>{pick();tick=false})}},{passive:true});pick();
 }
 </script>
 </body>
