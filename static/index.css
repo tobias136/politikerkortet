@@ -1,0 +1,54 @@
+.hero .w{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px clamp(28px,4vw,64px);align-items:center;padding-block:clamp(24px,3.6vw,48px) 12px}
+.intro p{font-size:20px;line-height:1.45;margin:18px 0 24px}
+.intro .cb input{min-height:60px;font-size:19px;border:2px solid var(--ink);padding-inline:16px}
+.intro .snabb{font-size:17px;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:0 24px}
+.snabb a{font-weight:600;padding:10px 0}
+.kw{position:relative}
+#kammare{display:block;width:100%;cursor:pointer;touch-action:manipulation}
+#kammare circle{fill:var(--p)}
+#kammare .t{opacity:.24}
+#kammare .on{stroke:var(--ink);stroke-width:3.5;paint-order:stroke}
+#plats{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:39%;text-align:center;line-height:1.25;font-size:15px}
+#plats .av{margin:0 auto 6px}
+#plats a{font-weight:700;font-size:clamp(17px,1.65vw,21px);color:var(--ink);display:block;text-wrap:balance}
+#plats .mut{font-size:15px}
+#partival{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:0 2px;margin:18px 0 0;padding:0}
+#partival a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px;color:var(--ink);text-decoration:none;font-weight:700}
+#partival a:hover{background:var(--soft)}
+#partival small{font-weight:400;color:var(--mut);font-size:15px}
+.kam .fine{text-align:center;margin:4px auto 0;font-size:14px}
+@media(max-width:900px){.hero .w{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){#plats{position:static;transform:none;width:100%;margin-top:12px;display:grid;grid-template-columns:auto 1fr;gap:0 12px;text-align:left;align-items:center;min-height:64px}#plats .av{margin:0;grid-row:1/3}.intro p{font-size:18px;margin:12px 0 18px}#partival{justify-content:flex-start}#partival a{padding:0 8px 0 0}.kam .fine{text-align:left}}
+section.w,.vk{margin-top:64px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 36px;margin-top:14px}
+.rad{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.rad a{font-weight:700;color:var(--ink);font-size:18px;line-height:1.25}
+.rad .ny{font-weight:600;color:var(--plum);font-size:15px}
+.vk{background:var(--band);color:#fff;padding:48px 0}
+.vk .w{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:28px clamp(28px,5vw,80px)}
+.vi p{color:var(--band-mut);margin:12px 0 22px}
+.vk .b{border-color:#fff;color:#fff;margin-top:14px}.vk .b:hover{background:#ffffff1f}
+.vk select{border-color:#fff}
+.vk .rad{border-color:var(--band-line)}.vk .rad:first-child{border-top:1px solid var(--band-line)}.vk .rad a{color:#fff}.vk .rad .fine{color:var(--band-mut)}
+.vk .fo{border-color:#fff;color:#fff}.vk .fo:hover{background:#ffffff1f}.vk .fo[aria-pressed=true]{background:#fff;color:#3a1941}
+.vk :focus-visible{outline-color:#fff}
+@media(max-width:800px){.vk .w{grid-template-columns:minmax(0,1fr)}}
+.sh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;align-items:end}
+.sh .seg{border:0}
+.tl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px clamp(24px,4vw,56px);margin-top:22px}
+@media(max-width:860px){.tl{grid-template-columns:minmax(0,1fr)}}
+.tl h3{border-top:3px solid var(--ink);padding-top:12px;margin-bottom:6px}
+.tl ol{list-style:none;margin:0;padding:0}
+.tl li{padding:9px 0;border-bottom:1px solid var(--line)}
+.tl .n{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.tl .n a{font-weight:600;color:var(--ink);font-size:17px}
+.tl .n b{font-size:20px}
+.tl .bar{display:block;height:10px;background:var(--soft);margin-top:6px}.tl .bar i{display:block;height:100%;background:var(--p)}
+.tl .alla{display:inline-block;margin-top:6px;padding:9px 0;font-weight:600}
+#topp-not{margin-top:12px;max-width:90ch}
+#jamfor .b{margin-top:20px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px clamp(24px,4vw,56px);margin:24px 0}
+.g3>div{border-top:3px solid var(--ink);padding-top:12px}.g3 p{margin-top:6px}
+@media(max-width:760px){.g3{grid-template-columns:minmax(0,1fr)}}
+.pr .mut{margin-top:10px}
+.act{display:flex;flex-wrap:wrap;gap:10px;max-width:none}

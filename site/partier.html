@@ -1,145 +1,43 @@
 <!DOCTYPE html>
-<html lang="sv">
+<html lang="sv" data-root="">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Partier – Politikerkortet</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Serif:wght@600;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#0d1117);--card:light-dark(#ffffff,#161c24);--ink:light-dark(#14181d,#e8edf3);--mut:light-dark(#59616c,#a6afba);--line:light-dark(#dfe2e6,#2a323d);--link:light-dark(#1d4ed8,#93b4ff);--soft:light-dark(#f6f7f9,#1b222c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"IBM Plex Serif",Georgia,serif;font-weight:700;line-height:1.15;margin:0;text-wrap:balance}
-a{color:var(--link)}
-.bar{background:var(--card);border-bottom:1px solid var(--line)}
-.bar .in{max-width:1120px;margin:0 auto;padding:8px max(16px,3vw);display:flex;flex-wrap:wrap;gap:0 20px;align-items:center}
-.brand{font-family:"IBM Plex Serif",Georgia,serif;font-weight:700;font-size:19px;color:var(--ink);text-decoration:none;padding:10px 0}
-.brand:focus-visible,.tabs a:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
-.bar p{margin:0 0 8px;color:var(--mut);font-size:15px;flex-basis:100%}
-.tabs{display:flex;gap:4px}
-.tabs a{padding:9px 12px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-weight:600;font-size:16px;color:var(--ink)}
-.tabs a[aria-current]{background:var(--bg);box-shadow:inset 0 -3px 0 var(--link)}
-.tabs a:hover{color:var(--link)}
-.wrap{max-width:1120px;margin:0 auto;padding:24px max(16px,3vw) 48px}
-.intro h1{font-size:clamp(30px,4vw,40px);padding-bottom:8px;border-bottom:1px solid var(--line)}
-.intro p{color:var(--mut);margin:10px 0 0;max-width:66ch}
-.ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin:22px 0 12px}
-.ctl label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
-.ctl select{font:16px "IBM Plex Sans",sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:2px;background:var(--card);color:var(--ink)}
-.note{margin:0 0 14px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--mut);border-radius:3px;font-size:15px;max-width:80ch}
-.pc{background:var(--card);border:1px solid var(--line);border-radius:3px}
-.tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
-th,td{padding:10px 14px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
-th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
-thead th{font-size:14px;color:var(--mut);font-weight:600;vertical-align:bottom;background:var(--soft)}
-thead th:first-child{background:var(--soft)}
-th button{all:unset;cursor:pointer;display:inline-block;text-align:inherit;line-height:1.3;white-space:normal;max-width:12ch}
-th button:focus-visible{outline:3px solid var(--link);outline-offset:2px}
-th[aria-sort] button{color:var(--ink)}
-th[aria-sort=descending] button::after{content:" ↓"}
-th[aria-sort=ascending] button::after{content:" ↑"}
-tbody tr:last-child>*{border-bottom:0}
-.swipe{display:none;margin:0 0 8px;color:var(--mut);font-size:14px}
-@media(max-width:760px){.swipe{display:block}}
-.pn{display:flex;align-items:center;gap:10px;font-weight:600}
-.sw{width:14px;height:14px;border-radius:2px;flex:none}
-.sm{display:block;color:var(--mut);font-size:13px;font-weight:400}
-.barw{display:block;height:6px;background:var(--line);border-radius:1px;margin-top:5px;min-width:80px}
-.barw i{display:block;height:100%;background:var(--ink);border-radius:1px}
-.how{margin-top:28px}
-.how h2{font-size:22px;margin-bottom:8px}
-.how ul{margin:0;padding-left:20px;max-width:75ch}
-.how li{margin-bottom:6px}
-.foot{margin-top:24px;color:var(--mut);font-size:15px}
-</style>
+<title>Partierna i riksdagen jämförda | Politikerkortet</title>
+<meta name="description" content="Närvaro vid voteringar, motioner, anföranden och frågor per ledamot för varje riksdagsparti.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Politikerkortet">
+<meta property="og:title" content="Partierna i riksdagen jämförda | Politikerkortet">
+<meta property="og:description" content="Närvaro vid voteringar, motioner, anföranden och frågor per ledamot för varje riksdagsparti.">
+<meta property="og:locale" content="sv_SE">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cg fill='none' stroke='%2347204f' stroke-width='4'%3E%3Cpath d='M3 26a14 14 0 0 1 28 0M10 26a7 7 0 0 1 14 0'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/partier.css">
 </head>
 <body>
-<header class="bar"><div class="in"><a class="brand" href="index.html">Politikerkortet</a><nav class="tabs" aria-label="Huvudmeny"><a href="index.html">Politiker</a><a href="partier.html" aria-current="page">Partier</a></nav><p>Riksdagsarbetet sammanställt per parti, från riksdagens öppna data.</p></div></header>
+<a class="skip" href="#main">Hoppa till innehållet</a>
+<header class="top"><div class="w"><a class="brand" href="index.html"><svg viewBox="0 0 34 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3"><path d="M2 19a15 15 0 0 1 30 0"/><path d="M7.5 19a9.5 9.5 0 0 1 19 0"/><path d="M13 19a4 4 0 0 1 8 0"/></g></svg>Politikerkortet</a>
+<nav class="menu" aria-label="Huvudmeny"><a href="politiker.html">Politiker</a><a href="partier.html" aria-current=page>Partier</a><a href="jamfor.html">Jämför</a><a href="om.html">Så arbetar vi</a></nav><div class="cb" data-oppna><label class="sr" for="topp-q">Sök politiker</label><input id="topp-q" type="search" placeholder="Sök politiker" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="topp-q-l" aria-autocomplete="list"><ul id="topp-q-l" role="listbox" aria-label="Förslag" hidden></ul></div></div></header>
+<main id="main">
+<div class="w pp"><h1>Partierna i riksdagen</h1><p class="mut in">Räknat per ledamot, så att stora och små partier går att jämföra. Hittills finns 30 av 346 ledamöter med. Resten är på väg in.</p>
+<div class="ctl"><label class="fld" for="period">Mandatperiod<select id="period"></select></label></div>
+<div class="seg" id="matt" role="group" aria-label="Mått"></div>
+<div id="stapel"></div><p class="fine" id="mnot"></p>
+<h2>Alla mått</h2><div class="sc" tabindex="0" role="region" aria-label="Tabell över partierna, kan rullas i sidled"><table><thead><tr id="hv"></tr></thead><tbody id="rader"></tbody></table></div>
+<p class="fine">En ledamot räknas bara för den tid hen tjänstgjorde. Statsråd räknas inte under den pågående perioden. En motion med flera författare räknas en gång per författare. <a href="om.html#siffror">Så räknas siffrorna</a></p></div>
+<div class="w"><div class="ad" data-annons="partier" hidden>Annons<div id="annons-partier"></div></div></div>
+<script type="application/json" id="parti-data">{"hamtat":"2026-12-29","perioder":[{"period":"2026–2030","rader":[{"kort":"S","namn":"Socialdemokraterna","farg":"#c8102e","personer":8,"mandat":98,"narvaro":0.9375,"rostade":135,"mojliga":144,"linje":null,"med_linje":0,"avvikelser":0,"motioner":99,"anforanden":8,"fragor":0,"interpellationer":3,"motioner_per":12.4,"anforanden_per":1.0,"fragor_per":0.0,"interpellationer_per":0.4},{"kort":"M","namn":"Moderaterna","farg":"#1b49dd","personer":9,"mandat":70,"narvaro":0.8889,"rostade":144,"mojliga":162,"linje":null,"med_linje":0,"avvikelser":0,"motioner":401,"anforanden":14,"fragor":0,"interpellationer":0,"motioner_per":44.6,"anforanden_per":1.6,"fragor_per":0.0,"interpellationer_per":0.0},{"kort":"SD","namn":"Sverigedemokraterna","farg":"#00529c","personer":2,"mandat":61,"narvaro":0.7778,"rostade":28,"mojliga":36,"linje":null,"med_linje":0,"avvikelser":0,"motioner":19,"anforanden":0,"fragor":0,"interpellationer":0,"motioner_per":9.5,"anforanden_per":0.0,"fragor_per":0.0,"interpellationer_per":0.0},{"kort":"V","namn":"Vänsterpartiet","farg":"#b3001b","personer":2,"mandat":30,"narvaro":0.75,"rostade":27,"mojliga":36,"linje":null,"med_linje":0,"avvikelser":0,"motioner":36,"anforanden":3,"fragor":0,"interpellationer":0,"motioner_per":18.0,"anforanden_per":1.5,"fragor_per":0.0,"interpellationer_per":0.0},{"kort":"C","namn":"Centerpartiet","farg":"#00843d","personer":1,"mandat":24,"narvaro":1.0,"rostade":18,"mojliga":18,"linje":null,"med_linje":0,"avvikelser":0,"motioner":9,"anforanden":0,"fragor":0,"interpellationer":0,"motioner_per":9.0,"anforanden_per":0.0,"fragor_per":0.0,"interpellationer_per":0.0},{"kort":"KD","namn":"Kristdemokraterna","farg":"#00205b","personer":3,"mandat":22,"narvaro":0.8519,"rostade":46,"mojliga":54,"linje":null,"med_linje":0,"avvikelser":0,"motioner":103,"anforanden":2,"fragor":0,"interpellationer":0,"motioner_per":34.3,"anforanden_per":0.7,"fragor_per":0.0,"interpellationer_per":0.0},{"kort":"L","namn":"Liberalerna","farg":"#005c99","personer":5,"mandat":19,"narvaro":0.8889,"rostade":80,"mojliga":90,"linje":null,"med_linje":0,"avvikelser":0,"motioner":43,"anforanden":6,"fragor":0,"interpellationer":0,"motioner_per":8.6,"anforanden_per":1.2,"fragor_per":0.0,"interpellationer_per":0.0}]},{"period":"2022–2026","rader":[{"kort":"M","namn":"Moderaterna","farg":"#1b49dd","personer":9,"mandat":null,"narvaro":0.9113,"rostade":20608,"mojliga":22615,"linje":null,"med_linje":0,"avvikelser":0,"motioner":1026,"anforanden":695,"fragor":0,"interpellationer":4,"motioner_per":114.0,"anforanden_per":77.2,"fragor_per":0.0,"interpellationer_per":0.4},{"kort":"S","namn":"Socialdemokraterna","farg":"#c8102e","personer":8,"mandat":null,"narvaro":0.898,"rostade":17865,"mojliga":19894,"linje":null,"med_linje":0,"avvikelser":0,"motioner":722,"anforanden":1060,"fragor":157,"interpellationer":232,"motioner_per":90.2,"anforanden_per":132.5,"fragor_per":19.6,"interpellationer_per":29.0},{"kort":"KD","namn":"Kristdemokraterna","farg":"#00205b","personer":3,"mandat":null,"narvaro":0.8179,"rostade":6404,"mojliga":7830,"linje":null,"med_linje":0,"avvikelser":0,"motioner":250,"anforanden":572,"fragor":0,"interpellationer":7,"motioner_per":83.3,"anforanden_per":190.7,"fragor_per":0.0,"interpellationer_per":2.3},{"kort":"SD","namn":"Sverigedemokraterna","farg":"#00529c","personer":2,"mandat":null,"narvaro":0.527,"rostade":2751,"mojliga":5220,"linje":null,"med_linje":0,"avvikelser":0,"motioner":89,"anforanden":264,"fragor":3,"interpellationer":4,"motioner_per":44.5,"anforanden_per":132.0,"fragor_per":1.5,"interpellationer_per":2.0},{"kort":"L","namn":"Liberalerna","farg":"#005c99","personer":1,"mandat":null,"narvaro":0.8799,"rostade":2190,"mojliga":2489,"linje":null,"med_linje":0,"avvikelser":0,"motioner":11,"anforanden":129,"fragor":0,"interpellationer":0,"motioner_per":11.0,"anforanden_per":129.0,"fragor_per":0.0,"interpellationer_per":0.0},{"kort":"C","namn":"Centerpartiet","farg":"#00843d","personer":1,"mandat":null,"narvaro":0.8375,"rostade":2186,"mojliga":2610,"linje":null,"med_linje":0,"avvikelser":0,"motioner":113,"anforanden":226,"fragor":8,"interpellationer":5,"motioner_per":113.0,"anforanden_per":226.0,"fragor_per":8.0,"interpellationer_per":5.0}]},{"period":"2018–2022","rader":[{"kort":"S","namn":"Socialdemokraterna","farg":"#c8102e","personer":8,"mandat":null,"narvaro":0.6412,"rostade":14842,"mojliga":23147,"linje":null,"med_linje":0,"avvikelser":0,"motioner":480,"anforanden":510,"fragor":13,"interpellationer":0,"motioner_per":60.0,"anforanden_per":63.8,"fragor_per":1.6,"interpellationer_per":0.0},{"kort":"M","namn":"Moderaterna","farg":"#1b49dd","personer":6,"mandat":null,"narvaro":0.6159,"rostade":9690,"mojliga":15732,"linje":null,"med_linje":0,"avvikelser":0,"motioner":1179,"anforanden":612,"fragor":268,"interpellationer":144,"motioner_per":196.5,"anforanden_per":102.0,"fragor_per":44.7,"interpellationer_per":24.0},{"kort":"SD","namn":"Sverigedemokraterna","farg":"#00529c","personer":2,"mandat":null,"narvaro":0.377,"rostade":2428,"mojliga":6440,"linje":null,"med_linje":0,"avvikelser":0,"motioner":174,"anforanden":290,"fragor":38,"interpellationer":15,"motioner_per":87.0,"anforanden_per":145.0,"fragor_per":19.0,"interpellationer_per":7.5},{"kort":"KD","namn":"Kristdemokraterna","farg":"#00205b","personer":2,"mandat":null,"narvaro":0.5952,"rostade":3833,"mojliga":6440,"linje":null,"med_linje":0,"avvikelser":0,"motioner":368,"anforanden":423,"fragor":82,"interpellationer":43,"motioner_per":184.0,"anforanden_per":211.5,"fragor_per":41.0,"interpellationer_per":21.5},{"kort":"C","namn":"Centerpartiet","farg":"#00843d","personer":1,"mandat":null,"narvaro":0.6522,"rostade":2100,"mojliga":3220,"linje":null,"med_linje":0,"avvikelser":0,"motioner":119,"anforanden":40,"fragor":1,"interpellationer":0,"motioner_per":119.0,"anforanden_per":40.0,"fragor_per":1.0,"interpellationer_per":0.0}]},{"period":"2014–2018","rader":[{"kort":"S","namn":"Socialdemokraterna","farg":"#c8102e","personer":8,"mandat":null,"narvaro":0.8759,"rostade":15336,"mojliga":17509,"linje":null,"med_linje":0,"avvikelser":0,"motioner":352,"anforanden":377,"fragor":15,"interpellationer":4,"motioner_per":44.0,"anforanden_per":47.1,"fragor_per":1.9,"interpellationer_per":0.5},{"kort":"M","namn":"Moderaterna","farg":"#1b49dd","personer":3,"mandat":null,"narvaro":0.889,"rostade":6830,"mojliga":7683,"linje":null,"med_linje":0,"avvikelser":0,"motioner":515,"anforanden":478,"fragor":286,"interpellationer":125,"motioner_per":171.7,"anforanden_per":159.3,"fragor_per":95.3,"interpellationer_per":41.7},{"kort":"SD","namn":"Sverigedemokraterna","farg":"#00529c","personer":1,"mandat":null,"narvaro":0.3999,"rostade":959,"mojliga":2398,"linje":null,"med_linje":0,"avvikelser":0,"motioner":17,"anforanden":249,"fragor":0,"interpellationer":0,"motioner_per":17.0,"anforanden_per":249.0,"fragor_per":0.0,"interpellationer_per":0.0},{"kort":"KD","namn":"Kristdemokraterna","farg":"#00205b","personer":1,"mandat":null,"narvaro":0.8377,"rostade":2184,"mojliga":2607,"linje":null,"med_linje":0,"avvikelser":0,"motioner":118,"anforanden":189,"fragor":23,"interpellationer":40,"motioner_per":118.0,"anforanden_per":189.0,"fragor_per":23.0,"interpellationer_per":40.0},{"kort":"C","namn":"Centerpartiet","farg":"#00843d","personer":1,"mandat":null,"narvaro":0.8316,"rostade":2168,"mojliga":2607,"linje":null,"med_linje":0,"avvikelser":0,"motioner":157,"anforanden":113,"fragor":0,"interpellationer":0,"motioner_per":157.0,"anforanden_per":113.0,"fragor_per":0.0,"interpellationer_per":0.0}]}],"voteringar":{"2014/15":443,"2015/16":626,"2016/17":698,"2017/18":824,"2018/19":669,"2019/20":610,"2020/21":863,"2021/22":1069,"2022/23":566,"2023/24":595,"2024/25":652,"2025/26":797,"2026/27":18},"mandat_totalt":346}</script>
 
-<main class="wrap">
-  <section class="intro">
-    <h1>Partier</h1>
-    <p>Hur partiernas ledamöter har arbetat i riksdagen: närvaro vid voteringar och hur mycket de har lagt fram. Allt räknas per ledamot, så att stora och små partier går att jämföra.</p>
-  </section>
-
-  <div class="ctl">
-    <label for="period">Mandatperiod<select id="period"></select></label>
-  </div>
-  <p class="note" id="note" hidden></p>
-
-  <p class="swipe">Svep i tabellen för att se fler kolumner.</p>
-  <div class="pc"><div class="tw" tabindex="0" role="region" aria-label="Tabell över partierna. Rulla i sidled för fler kolumner."><table>
-    <caption class="sr" style="position:absolute;left:-9999px">Riksdagsarbete per parti</caption>
-    <thead><tr id="head"></tr></thead>
-    <tbody id="rows"></tbody>
-  </table></div></div>
-
-  <section class="how">
-    <h2>Så räknas det</h2>
-    <ul>
-      <li><b>Närvaro</b> är andelen voteringar där partiets ledamöter röstade ja, nej eller avstod, av alla voteringar de kunde delta i. En ledamot räknas bara för den tid hen tjänstgjorde.</li>
-      <li><b>Röster med partiets linje</b> är andelen röster där ledamoten röstade som flertalet i sitt parti. Hämtas med <code>voteringar.py</code>.</li>
-      <li><b>Motioner, anföranden, skriftliga frågor och interpellationer</b> visas som snitt per ledamot. En motion med flera författare räknas en gång för varje författare.</li>
-      <li><b>Statsråd</b> räknas inte under pågående mandatperiod. De röstar inte i riksdagen, och deras ersättare ingår i stället.</li>
-      <li>Tabellen visar bara mått. Den säger inget om hur bra eller dåliga förslagen är.</li>
-    </ul>
-  </section>
-  <p class="foot" id="foot"></p>
 </main>
-
-<script type="application/json" id="parti-data">{"hamtat": "2026-12-09", "perioder": [{"period": "2026–2030", "rader": [{"kort": "S", "namn": "Socialdemokraterna", "farg": "#c8102e", "personer": 8, "mandat": 98, "narvaro": 0.9375, "rostade": 135, "mojliga": 144, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 99, "anforanden": 8, "fragor": 0, "interpellationer": 3, "motioner_per": 12.4, "anforanden_per": 1.0, "fragor_per": 0.0, "interpellationer_per": 0.4}, {"kort": "M", "namn": "Moderaterna", "farg": "#1b49dd", "personer": 9, "mandat": 70, "narvaro": 0.8889, "rostade": 144, "mojliga": 162, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 401, "anforanden": 14, "fragor": 0, "interpellationer": 0, "motioner_per": 44.6, "anforanden_per": 1.6, "fragor_per": 0.0, "interpellationer_per": 0.0}, {"kort": "SD", "namn": "Sverigedemokraterna", "farg": "#00529c", "personer": 2, "mandat": 61, "narvaro": 0.7778, "rostade": 28, "mojliga": 36, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 19, "anforanden": 0, "fragor": 0, "interpellationer": 0, "motioner_per": 9.5, "anforanden_per": 0.0, "fragor_per": 0.0, "interpellationer_per": 0.0}, {"kort": "V", "namn": "Vänsterpartiet", "farg": "#b3001b", "personer": 2, "mandat": 30, "narvaro": 0.75, "rostade": 27, "mojliga": 36, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 36, "anforanden": 3, "fragor": 0, "interpellationer": 0, "motioner_per": 18.0, "anforanden_per": 1.5, "fragor_per": 0.0, "interpellationer_per": 0.0}, {"kort": "C", "namn": "Centerpartiet", "farg": "#00843d", "personer": 1, "mandat": 24, "narvaro": 1.0, "rostade": 18, "mojliga": 18, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 9, "anforanden": 0, "fragor": 0, "interpellationer": 0, "motioner_per": 9.0, "anforanden_per": 0.0, "fragor_per": 0.0, "interpellationer_per": 0.0}, {"kort": "KD", "namn": "Kristdemokraterna", "farg": "#00205b", "personer": 3, "mandat": 22, "narvaro": 0.8519, "rostade": 46, "mojliga": 54, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 103, "anforanden": 2, "fragor": 0, "interpellationer": 0, "motioner_per": 34.3, "anforanden_per": 0.7, "fragor_per": 0.0, "interpellationer_per": 0.0}, {"kort": "L", "namn": "Liberalerna", "farg": "#005c99", "personer": 5, "mandat": 19, "narvaro": 0.8889, "rostade": 80, "mojliga": 90, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 43, "anforanden": 6, "fragor": 0, "interpellationer": 0, "motioner_per": 8.6, "anforanden_per": 1.2, "fragor_per": 0.0, "interpellationer_per": 0.0}]}, {"period": "2022–2026", "rader": [{"kort": "M", "namn": "Moderaterna", "farg": "#1b49dd", "personer": 9, "mandat": null, "narvaro": 0.9111, "rostade": 20752, "mojliga": 22777, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 1026, "anforanden": 709, "fragor": 0, "interpellationer": 4, "motioner_per": 114.0, "anforanden_per": 78.8, "fragor_per": 0.0, "interpellationer_per": 0.4}, {"kort": "S", "namn": "Socialdemokraterna", "farg": "#c8102e", "personer": 8, "mandat": null, "narvaro": 0.8983, "rostade": 18000, "mojliga": 20038, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 722, "anforanden": 1068, "fragor": 157, "interpellationer": 232, "motioner_per": 90.2, "anforanden_per": 133.5, "fragor_per": 19.6, "interpellationer_per": 29.0}, {"kort": "L", "namn": "Liberalerna", "farg": "#005c99", "personer": 5, "mandat": null, "narvaro": 0.8802, "rostade": 2270, "mojliga": 2579, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 11, "anforanden": 135, "fragor": 0, "interpellationer": 0, "motioner_per": 2.2, "anforanden_per": 27.0, "fragor_per": 0.0, "interpellationer_per": 0.0}, {"kort": "KD", "namn": "Kristdemokraterna", "farg": "#00205b", "personer": 3, "mandat": null, "narvaro": 0.8181, "rostade": 6450, "mojliga": 7884, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 250, "anforanden": 574, "fragor": 0, "interpellationer": 7, "motioner_per": 83.3, "anforanden_per": 191.3, "fragor_per": 0.0, "interpellationer_per": 2.3}, {"kort": "SD", "namn": "Sverigedemokraterna", "farg": "#00529c", "personer": 2, "mandat": null, "narvaro": 0.5287, "rostade": 2779, "mojliga": 5256, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 89, "anforanden": 264, "fragor": 3, "interpellationer": 4, "motioner_per": 44.5, "anforanden_per": 132.0, "fragor_per": 1.5, "interpellationer_per": 2.0}, {"kort": "V", "namn": "Vänsterpartiet", "farg": "#b3001b", "personer": 2, "mandat": null, "narvaro": 0.75, "rostade": 27, "mojliga": 36, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 0, "anforanden": 3, "fragor": 0, "interpellationer": 0, "motioner_per": 0.0, "anforanden_per": 1.5, "fragor_per": 0.0, "interpellationer_per": 0.0}, {"kort": "C", "namn": "Centerpartiet", "farg": "#00843d", "personer": 1, "mandat": null, "narvaro": 0.8387, "rostade": 2204, "mojliga": 2628, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 113, "anforanden": 226, "fragor": 8, "interpellationer": 5, "motioner_per": 113.0, "anforanden_per": 226.0, "fragor_per": 8.0, "interpellationer_per": 5.0}]}, {"period": "2018–2022", "rader": [{"kort": "S", "namn": "Socialdemokraterna", "farg": "#c8102e", "personer": 8, "mandat": null, "narvaro": 0.6412, "rostade": 14842, "mojliga": 23147, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 480, "anforanden": 510, "fragor": 13, "interpellationer": 0, "motioner_per": 60.0, "anforanden_per": 63.8, "fragor_per": 1.6, "interpellationer_per": 0.0}, {"kort": "M", "namn": "Moderaterna", "farg": "#1b49dd", "personer": 6, "mandat": null, "narvaro": 0.6159, "rostade": 9690, "mojliga": 15732, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 1179, "anforanden": 612, "fragor": 268, "interpellationer": 144, "motioner_per": 196.5, "anforanden_per": 102.0, "fragor_per": 44.7, "interpellationer_per": 24.0}, {"kort": "SD", "namn": "Sverigedemokraterna", "farg": "#00529c", "personer": 2, "mandat": null, "narvaro": 0.377, "rostade": 2428, "mojliga": 6440, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 174, "anforanden": 290, "fragor": 38, "interpellationer": 15, "motioner_per": 87.0, "anforanden_per": 145.0, "fragor_per": 19.0, "interpellationer_per": 7.5}, {"kort": "KD", "namn": "Kristdemokraterna", "farg": "#00205b", "personer": 2, "mandat": null, "narvaro": 0.5952, "rostade": 3833, "mojliga": 6440, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 368, "anforanden": 423, "fragor": 82, "interpellationer": 43, "motioner_per": 184.0, "anforanden_per": 211.5, "fragor_per": 41.0, "interpellationer_per": 21.5}, {"kort": "C", "namn": "Centerpartiet", "farg": "#00843d", "personer": 1, "mandat": null, "narvaro": 0.6522, "rostade": 2100, "mojliga": 3220, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 119, "anforanden": 40, "fragor": 1, "interpellationer": 0, "motioner_per": 119.0, "anforanden_per": 40.0, "fragor_per": 1.0, "interpellationer_per": 0.0}]}, {"period": "2014–2018", "rader": [{"kort": "S", "namn": "Socialdemokraterna", "farg": "#c8102e", "personer": 8, "mandat": null, "narvaro": 0.8759, "rostade": 15336, "mojliga": 17509, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 352, "anforanden": 377, "fragor": 15, "interpellationer": 4, "motioner_per": 44.0, "anforanden_per": 47.1, "fragor_per": 1.9, "interpellationer_per": 0.5}, {"kort": "M", "namn": "Moderaterna", "farg": "#1b49dd", "personer": 3, "mandat": null, "narvaro": 0.889, "rostade": 6830, "mojliga": 7683, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 515, "anforanden": 478, "fragor": 286, "interpellationer": 125, "motioner_per": 171.7, "anforanden_per": 159.3, "fragor_per": 95.3, "interpellationer_per": 41.7}, {"kort": "SD", "namn": "Sverigedemokraterna", "farg": "#00529c", "personer": 1, "mandat": null, "narvaro": 0.3999, "rostade": 959, "mojliga": 2398, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 17, "anforanden": 249, "fragor": 0, "interpellationer": 0, "motioner_per": 17.0, "anforanden_per": 249.0, "fragor_per": 0.0, "interpellationer_per": 0.0}, {"kort": "KD", "namn": "Kristdemokraterna", "farg": "#00205b", "personer": 1, "mandat": null, "narvaro": 0.8377, "rostade": 2184, "mojliga": 2607, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 118, "anforanden": 189, "fragor": 23, "interpellationer": 40, "motioner_per": 118.0, "anforanden_per": 189.0, "fragor_per": 23.0, "interpellationer_per": 40.0}, {"kort": "C", "namn": "Centerpartiet", "farg": "#00843d", "personer": 1, "mandat": null, "narvaro": 0.8316, "rostade": 2168, "mojliga": 2607, "linje": null, "med_linje": 0, "avvikelser": 0, "motioner": 157, "anforanden": 113, "fragor": 0, "interpellationer": 0, "motioner_per": 157.0, "anforanden_per": 113.0, "fragor_per": 0.0, "interpellationer_per": 0.0}]}], "voteringar": {"2014/15": 443, "2015/16": 626, "2016/17": 698, "2017/18": 824, "2018/19": 669, "2019/20": 610, "2020/21": 863, "2021/22": 1069, "2022/23": 566, "2023/24": 595, "2024/25": 652, "2025/26": 797, "2026/27": 18}, "mandat_totalt": 346}</script>
-<script>
-{
-const D=JSON.parse(document.getElementById('parti-data').textContent);
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=(v,d=1)=>v==null?'–':v.toLocaleString('sv-SE',{minimumFractionDigits:d,maximumFractionDigits:d});
-const COLS=[
-  {k:'namn',t:'Parti',sort:r=>r.namn},
-  {k:'personer',t:'Ledamöter',sort:r=>r.mandat??r.personer},
-  {k:'narvaro',t:'Närvaro vid voteringar',sort:r=>r.narvaro??-1},
-  {k:'linje',t:'Röster med partiets linje',sort:r=>r.linje??-1},
-  {k:'motioner_per',t:'Motioner per ledamot',sort:r=>r.motioner_per},
-  {k:'anforanden_per',t:'Anföranden per ledamot',sort:r=>r.anforanden_per},
-  {k:'fragor_per',t:'Skriftliga frågor per ledamot',sort:r=>r.fragor_per},
-  {k:'interpellationer_per',t:'Interpellationer per ledamot',sort:r=>r.interpellationer_per},
-];
-let sortKey='personer',dir=-1;
-const sel=$('period');
-sel.innerHTML=D.perioder.map((p,i)=>`<option value="${i}">${esc(p.period)}${i===0?' (pågående)':''}</option>`).join('');
-
-const cell=(r,k)=>{
-  if(k==='namn')return `<span class="pn"><span class="sw" style="background:${esc(r.farg)}"></span><span>${esc(r.namn)} <span class="sm">${esc(r.kort)}</span></span></span>`;
-  if(k==='personer')return r.mandat!=null?`${r.mandat}<span class="sm">${r.personer} inlästa</span>`:`${r.personer}<span class="sm">inlästa</span>`;
-  if(k==='narvaro')return r.narvaro==null?'–':`${num(r.narvaro*100,0)} %<span class="sm">${r.rostade.toLocaleString('sv-SE')} av ${r.mojliga.toLocaleString('sv-SE')} röster</span><span class="barw" aria-hidden="true"><i style="width:${(r.narvaro*100).toFixed(1)}%"></i></span>`;
-  if(k==='linje')return r.linje==null?'<span class="sm">Ingen voteringsdata</span>':`${num(r.linje*100,1)} %<span class="sm">${r.avvikelser.toLocaleString('sv-SE')} röster mot linjen</span>`;
-  const tot=k.replace('_per','');
-  return `${num(r[k])}<span class="sm">${r[tot].toLocaleString('sv-SE')} totalt</span>`;
-};
-
-const render=()=>{
-  const P=D.perioder[+sel.value];
-  if(!P){$('rows').innerHTML='<tr><td colspan="8">Ingen data inläst ännu. Kör fetch_all.py och build_site.py.</td></tr>';return}
-  const col=COLS.find(c=>c.k===sortKey);
-  const rows=[...P.rader].sort((a,b)=>{const x=col.sort(a),y=col.sort(b);return (typeof x==='string'?x.localeCompare(y,'sv'):x-y)*dir});
-  $('head').innerHTML=COLS.map(c=>`<th scope="col"${c.k===sortKey?` aria-sort="${dir<0?'descending':'ascending'}"`:''}><button type="button" data-k="${c.k}">${esc(c.t)}</button></th>`).join('');
-  $('rows').innerHTML=rows.map(r=>`<tr>${COLS.map((c,i)=>i?`<td>${cell(r,c.k)}</td>`:`<th scope="row">${cell(r,c.k)}</th>`).join('')}</tr>`).join('');
-  const inl=P.rader.reduce((s,r)=>s+r.personer,0);
-  const totalt=D.mandat_totalt||349,pagaende=+sel.value===0;
-  const note=[];
-  if(pagaende&&inl<totalt)note.push(`Bara ${inl} av ${totalt} ledamöter är inlästa än så länge. Siffrorna gäller dem och blir rättvisande först när alla är hämtade.`);
-  if(pagaende){const v=Object.entries(D.voteringar).sort().pop();if(v)note.push(`Riksdagen har haft ${v[1]} voteringar under riksmötet ${v[0]}.`)}
-  $('note').hidden=!note.length;$('note').textContent=note.join(' ');
-};
-$('head').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k===sortKey)dir=-dir;else{sortKey=k;dir=k==='namn'?1:-1}render();$('head').querySelector(`[data-k="${k}"]`).focus()});
-sel.addEventListener('change',render);
-render();
-$('foot').textContent=`Uppdaterad ${D.hamtat}. Källa: Sveriges riksdag.`;
-}
-</script>
+<footer class="foot"><div class="w">
+<div><b>Politikerkortet</b><p>Sajten är fristående och drivs inte av riksdagen, regeringen eller något parti. Källa för riksdagsdata: Sveriges riksdag, hämtad 8 december 2026.</p></div>
+<ul><li><a href="politiker.html">Politiker</a></li><li><a href="partier.html">Partier</a></li><li><a href="jamfor.html">Jämför två politiker</a></li></ul>
+<ul><li><a href="om.html#siffror">Så räknas siffrorna</a></li><li><a href="om.html#granskning">Så prövas nyheter</a></li><li><a href="om.html#rattelser">Rätta en uppgift</a></li><li><a href="om.html#integritet">Dina uppgifter</a></li></ul>
+</div></footer>
+<script src="settings.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/partier.js"></script>
 </body>
 </html>

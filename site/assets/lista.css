@@ -1,0 +1,27 @@
+.lp{padding-top:36px}.lp .in{margin-top:10px}
+#f{display:grid;grid-template-columns:2fr repeat(4,minmax(0,1.3fr));gap:14px;margin:24px 0 6px;align-items:end}
+#f .ms{display:none}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;font-size:16px;grid-column:1/-1}
+@media(max-width:960px){#f{grid-template-columns:repeat(2,minmax(0,1fr))}#f label[for=q]{grid-column:1/-1}#f .ms{display:grid}}
+.cn{display:flex;justify-content:space-between;align-items:center;max-width:none;color:var(--mut)}
+#lista table{width:100%;border-collapse:collapse}
+#lista th,#lista td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+#lista thead th{border-bottom:1.5px solid var(--ink);padding-block:0;vertical-align:bottom}
+#lista thead button{font:600 15px/1.2 "Schibsted Grotesk",Arial,sans-serif;background:none;border:0;border-bottom:4px solid transparent;color:var(--mut);cursor:pointer;min-height:46px;padding:6px 0;text-align:inherit}
+#lista thead button:hover{color:var(--ink)}
+#lista th[aria-sort] button{color:var(--ink);border-color:var(--plum)}
+#lista th[aria-sort=descending] button::after{content:" ↓"}#lista th[aria-sort=ascending] button::after{content:" ↑"}
+#lista th:first-child,#lista td:first-child,#lista .vl{text-align:left}
+#lista th:first-child,#lista td:first-child{padding-left:0}#lista th:last-child,#lista td:last-child{padding-right:0}
+.pe{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.pe a{font-weight:700;font-size:18px;color:var(--ink);line-height:1.25}
+#lista tbody tr:hover{background:var(--soft)}
+#lista td small{display:block;color:var(--mut);font-size:14px}
+.vl{color:var(--mut);font-size:16px}
+#lista thead .vl{padding-bottom:18px}
+#lista .s{font-weight:700}
+#lista .na{color:var(--mut);font-size:15px}
+.nt{margin-top:20px;max-width:90ch}
+@media(max-width:960px){#lista thead{position:absolute;left:-9999px}#lista tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}#lista td{display:none;border:0;padding:0}#lista td:first-child,#lista td:last-child,#lista td.s{display:block}#lista td.s{font-size:20px;line-height:1.15}#lista td.s::after{content:attr(data-l);display:block;font-size:13px;font-weight:400;color:var(--mut)}}
+@media(max-width:480px){.pe .av{--s:40px!important}.pe{gap:10px}.pe a{font-size:17px}.fo{min-width:70px;padding-inline:8px}}
+.tom{padding:28px 0}

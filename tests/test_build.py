@@ -90,7 +90,22 @@ def test_sagt_och_gjort() -> None:
     p = r["perioder"][0]
     assert (p["motioner"], p["anforanden"], p["fragor"], p["talartid_s"], p["narvaro"]) == (1, 1, 0, 120, 0.9), p
     assert [x["period"] for x in r["perioder"]] == ["2026–2030", "2022–2026"], r["perioder"]  # tom period tas bort
+    assert r["senaste"][0]["titel"] == "T" and r["senaste"][0]["datum"] == "2026-10-02", r["senaste"]
     print("Sagt och gjort läses rätt.")
+
+
+def test_riksmoten() -> None:
+    """Riksmötet efter valet får inte räknas in i förra mandatperioden."""
+    sys.path.insert(0, str(ROOT / "pipeline"))
+    import build_site
+    v = lambda ja, fr: {"anforanden": 1, "voteringar": {"Ja": ja, "Nej": 0, "Avstår": 0, "Frånvarande": fr, "totalt": ja + fr}}  # noqa: E731
+    raw = {"perioder": [{"period": "2026–2030", "riksmoten": {"2026/27": v(18, 0)}, "narvaro": 1.0, "anforanden": 1},
+                        {"period": "2022–2026", "riksmoten": {"2025/26": v(50, 50), "2026/27": v(18, 0)}, "narvaro": 0.58, "anforanden": 2}]}
+    ut = build_site.normalisera(raw)["perioder"]
+    assert (ut[1]["narvaro"], ut[1]["anforanden"], ut[0]["narvaro"]) == (0.5, 1, 1.0), ut
+    ny = {"perioder": [{"period": "2022–2026", "riksmoten": {"2026/27": v(18, 0)}, "narvaro": 1.0, "anforanden": 1}]}
+    assert build_site.normalisera(ny)["perioder"] == [], "nyvald fick en period hen inte satt i"
+    print("Riksmöten hamnar i rätt mandatperiod.")
 
 
 def test_kalender() -> None:
@@ -125,23 +140,21 @@ def main() -> int:
         assert r.returncode == 0, "bygget misslyckades"
         site = dst / "site"
         assert (site / "index.html").exists() and (site / "settings.js").exists()
-        t1 = json.loads((site / "p" / "T1.html").read_text(encoding="utf-8").split('id="card-data">', 1)[1].split("</script>", 1)[0]) if 'id="card-data">' in (site / "p" / "T1.html").read_text(encoding="utf-8") else None
-        if t1 is not None:
-            assert t1["sasonger"][0]["mot_partiet"] == "2 av 10", t1["sasonger"]
-            assert t1["partilinje"][0]["exempel"][0]["beteckning"] == "FiU1"
+        t1 = (site / "p" / "T1.html").read_text(encoding="utf-8")
+        assert "2 av 10" in t1 and "FiU1" in t1, "röster mot partiet saknas"
+        assert '<meta name="description"' in t1 and "Testperson Ett är riksdagsledamot" in t1  # texten finns utan JavaScript
+        for f in ("politiker.html", "jamfor.html", "om.html", "assets/site.css", "assets/data.js"):
+            assert (site / f).exists(), f
         ph = (site / "partier.html").read_text(encoding="utf-8")
         pd = json.loads(ph.split('id="parti-data">', 1)[1].split("</script>", 1)[0])
         assert pd["perioder"] and all(r["personer"] > 0 for r in pd["perioder"][0]["rader"]), pd
         assert "T4" not in json.dumps(pd)  # statsrådet räknas inte i pågående period
         pages = sorted(p.name for p in (site / "p").glob("*.html"))
         assert pages == ["0222691314314.html", "T1.html", "T2.html", "T3.html", "T4.html"], pages
-        t1 = (site / "p" / "T1.html").read_text(encoding="utf-8")
-        data = json.loads(t1.split('id="card-data">')[1].split("</script>")[0])
-        narvaro = next(a for a in data["attribut"] if a["id"] == "narvaro")
-        assert narvaro["betyg"] == 99, narvaro  # högst närvaro av tre ledamöter
-        t4 = json.loads((site / "p" / "T4.html").read_text(encoding="utf-8").split('id="card-data">')[1].split("</script>")[0])
-        assert t4["meta"]["rollgrupp"] == "Statsråd"
-        assert next(a for a in t4["attribut"] if a["id"] == "narvaro")["status"] == "Mäts inte för statsråd"
+        rows = {r["id"]: r for r in json.loads((site / "assets" / "data.js").read_text(encoding="utf-8").split("=", 1)[1].rstrip(";\n"))["personer"]}
+        assert rows["T1"]["perioder"]["2022–2026"]["betyg"]["narvaro"] == 99, rows["T1"]  # högst närvaro av tre ledamöter
+        assert rows["T4"]["statsrad"] and "betyg" not in rows["T4"]["perioder"]["2022–2026"]
+        assert "inte prövade ännu" in t1 and 'content="noindex"' in t1  # ingen adress ifylld, alltså inte för sökmotorer
         r = subprocess.run([sys.executable, "pipeline/admin.py", "portratt", "av"], cwd=dst, capture_output=True, text=True)
         assert "visaPortratt: false" in (site / "settings.js").read_text(encoding="utf-8")
         print("Alla kontroller gick igenom.")
@@ -181,3 +194,4 @@ if __name__ == "__main__":
     test_fragor()
     test_sagt_och_gjort()
     test_kalender()
+    test_riksmoten()

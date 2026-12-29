@@ -1,0 +1,13 @@
+<div class="w lp"><h1>Politiker</h1><p class="mut in">Sortera på närvaro, anföranden och motioner, och följ dem du vill ha koll på. {{delvis}}</p>
+<form id="f" role="search" aria-label="Filtrera politiker">
+<label class="fld" for="q">Namn<input id="q" type="search" autocomplete="off" placeholder="Sök på namn"></label>
+<label class="fld" for="parti">Parti<select id="parti"><option value="">Alla partier</option></select></label>
+<label class="fld" for="valkrets">Valkrets<select id="valkrets"><option value="">Alla valkretsar</option></select></label>
+<label class="fld" for="utskott">Utskott<select id="utskott"><option value="">Alla utskott</option></select></label>
+<label class="fld" for="period">Mandatperiod<select id="period"></select></label>
+<label class="fld ms" for="sort">Sortera efter<select id="sort"></select></label>
+<label class="ck" for="bara"><input id="bara" type="checkbox"> Bara de jag följer</label></form>
+<p class="cn"><span id="antal" aria-live="polite"></span><button type="button" class="link" id="rensa">Rensa filter</button></p>
+<div id="lista"><ul>{{lista}}</ul></div>
+<div class="ad" data-annons="lista" hidden>Annons<div id="annons-lista"></div></div>
+<p class="fine nt">Frånvaro vid voteringar kan vara överenskommen mellan partierna, så kallad kvittning, eller bero på sjukdom, resor och andra uppdrag. Statsråd röstar inte i riksdagen och får därför inga siffror för perioden de sitter i regeringen. <a href="om.html#siffror">Så räknas siffrorna</a></p></div>

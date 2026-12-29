@@ -15,13 +15,30 @@ python -m http.server -d site 8000        # titta på http://localhost:8000
 
 Inga externa Python-paket behövs (Python 3.9+). `python tests/test_build.py` testar bygget med påhittade personer, utan nätverk.
 
+## Sidor
+
+| Sida | Innehåll |
+| --- | --- |
+| `index.html` | Riksdagskammaren med en klickbar prick per ledamot, sök, din valkrets, topplistor, jämförelse och de politiker besökaren följer |
+| `politiker.html` | Hela listan med sortering och filter. Länkar som `politiker.html#parti-s` och `#sort-motioner` öppnar ett färdigt urval |
+| `partier.html` | Partierna jämförda, räknat per ledamot |
+| `jamfor.html` | Två politiker sida vid sida. Adressen `jamfor.html#id1-id2` går att dela |
+| `om.html` | Så räknas siffrorna, så prövas nyheter, rättelser och besökarens uppgifter |
+| `p/<id>.html` | En profil per person, färdigskriven i HTML så att sökmotorer läser den |
+
+## Före lansering
+
+Fyll i `data/sajt.json`: adress, ansvarig utgivare, utgivningsbevis och e-post. Så länge adressen är tom ber sajten sökmotorer att inte visa den. När adressen finns skapas även `sitemap.xml` och `robots.txt`.
+
+Annonsplatser finns på startsidan, i listan och på partisidan, aldrig på profilerna. De är dolda tills du kör `python pipeline/admin.py annonser pa`, och annonskoden läggs i elementen `annons-start`, `annons-lista` och `annons-partier`.
+
 ## Mappar
 
 | Sökväg | Innehåll |
 | --- | --- |
-| `templates/index.html` | Startsidan: lista, sökning, filter på parti, roll, valkrets och utskott, sortering på närvaro och aktivitet |
-| `templates/partier.html` | Partisidan: närvaro, partilinje och riksdagsarbete per parti |
-| `templates/profil.html` | Mallen för varje profilsida |
+| `templates/` | Texten på startsidan, listan, partisidan, jämförelsen och Så arbetar vi |
+| `static/` | Stil, skript och typsnitt. Kopieras till `site/assets/` |
+| `pipeline/render.py` | Ritar sidhuvud, sidfot och profilsidor |
 | `pipeline/riksdagen.py` | Anrop mot riksdagens öppna data |
 | `pipeline/fetch_all.py` | Hämtar alla tjänstgörande ledamöter och personerna i `data/extra_personer.json` |
 | `pipeline/voteringar.py` | Alla voteringar per riksmöte: närvaro och röster mot partilinjen. Sparas i `data/voteringar/` |
@@ -50,7 +67,7 @@ Kommandot ändrar bara `site/settings.js`. Ladda upp den filen så gäller ändr
 
 ## Redaktionellt innehåll
 
-En person utan fil i `data/redaktionellt/` får en profil med enbart riksdagsdata, märkt "Endast riksdagsdata". Lägg till en fil med samma intressent-id för att fylla i beslut, händelser och prövade nyheter. Se `0222691314314.json` som exempel. Betyget för Regelefterlevnad räknas först när alla i en rollgrupp är granskade.
+En person utan fil i `data/redaktionellt/` får en profil med enbart riksdagsdata, med texten att nyheter och beslut inte är prövade ännu. Lägg till en fil med samma intressent-id för att fylla i beslut, händelser och prövade nyheter. Se `0222691314314.json` som exempel. Betyget för Regelefterlevnad räknas först när alla i en rollgrupp är granskade.
 
 ## Bevakning och granskningskö
 
@@ -69,7 +86,7 @@ Bevakningen söker i riksdagens dokument från konstitutionsutskottet och i nyhe
 ## Begränsningar
 
 - Transparens och Faktasäkerhet är inte kopplade till någon källa än.
-- Riksmöten som bara delvis ligger inom en mandatperiod räknas helt.
+- Närvaro räknas per riksmöte. Riksmötet som börjar efter ett val hör till den nya mandatperioden.
 - Politikerna har inte kontaktats. Före publicering ska varje uppgift gå till politikern för kommentar och godkännas av ansvarig utgivare.
 
 Riksdagsdata: Källa: Sveriges riksdag.

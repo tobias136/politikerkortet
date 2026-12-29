@@ -35,7 +35,9 @@ INTE_FORFATTARE = {"stalldtill", "besvaradav", "ställd till", "besvarad av"}
 FALT = {  # vårt namn -> möjliga kolumnnamn i datasetet
     "iid": ("id", "intressent_id"), "typ": ("dokumenttyp", "doktyp"), "datum": ("datum",),
     "roll": ("roll",), "talartid": ("talartid",),
+    "titel": ("titel",), "dok": ("dokument_id", "dok_id"),
 }
+RUBRIK = {"motioner": "Motion", "fragor": "Skriftlig fråga", "interpellationer": "Interpellation", "anforanden": "Anförande"}
 
 
 def hamta(path: Path) -> Path:
@@ -65,8 +67,8 @@ def las_rader(path: Path):
             yield {k: (rad[i].strip() if i is not None and i < len(rad) else "") for k, i in karta.items()}
 
 
-def indexera(rader) -> dict[str, list[tuple[str, str, int]]]:
-    """intressent_id -> [(datum, nyckel, talartid i sekunder)]"""
+def indexera(rader) -> dict[str, list[tuple[str, str, int, str, str]]]:
+    """intressent_id -> [(datum, nyckel, talartid i sekunder, titel, dokument-id)]"""
     idx: dict[str, list] = defaultdict(list)
     for r in rader:
         nyckel = TYPER.get(r["typ"].lower())
@@ -76,7 +78,7 @@ def indexera(rader) -> dict[str, list[tuple[str, str, int]]]:
             sek = int(float(r["talartid"] or 0))
         except ValueError:
             sek = 0
-        idx[r["iid"]].append((r["datum"][:10], nyckel, sek))
+        idx[r["iid"]].append((r["datum"][:10], nyckel, sek, r.get("titel", ""), r.get("dok", "")))
     return idx
 
 
@@ -88,6 +90,20 @@ def ladda_voteringar() -> dict[str, dict]:
     return out
 
 
+def senaste(egna: list[tuple], antal: int = 8) -> list[dict]:
+    """Det senaste personen gjort i riksdagen, en rad per dokument och debatt."""
+    ut, sedda = [], set()
+    for d, n, _, titel, dok in sorted(egna, key=lambda x: x[0], reverse=True):
+        if not titel or (d, n, titel) in sedda:
+            continue
+        sedda.add((d, n, titel))
+        ut.append({"datum": d, "typ": RUBRIK[n], "titel": titel,
+                   "url": f"https://data.riksdagen.se/dokument/{dok}.html" if dok and n != "anforanden" else None})
+        if len(ut) == antal:
+            break
+    return ut
+
+
 def fyll(raw: dict, idx: dict, voter: dict) -> dict:
     """Räknar om perioderna för en person. Perioder utan någon aktivitet tas bort."""
     iid = raw["person"]["intressent_id"]
@@ -96,8 +112,8 @@ def fyll(raw: dict, idx: dict, voter: dict) -> dict:
     for p in raw.get("perioder", []):
         start, slut = p["from"], p["tom"][:10]
         for k in TYPER.values():
-            p[k] = sum(1 for d, n, _ in egna if n == k and start <= d <= slut)
-        p["talartid_s"] = sum(s for d, n, s in egna if n == "anforanden" and start <= d <= slut)
+            p[k] = sum(1 for d, n, *_ in egna if n == k and start <= d <= slut)
+        p["talartid_s"] = sum(s for d, n, s, *_ in egna if n == "anforanden" and start <= d <= slut)
         per_rm = {}
         for rm in riksdagen.riksmoten(start, slut):
             v = voter.get(rm, {}).get(iid)
@@ -114,6 +130,7 @@ def fyll(raw: dict, idx: dict, voter: dict) -> dict:
         if any(p[k] for k in TYPER.values()) or p["narvaro"] is not None or p.get("statsrad"):
             nya.append(p)
     raw["perioder"] = nya
+    raw["senaste"] = senaste(egna)
     raw["kalla_aktivitet"] = "Sveriges riksdag, dataset Sagt och gjort och voteringar"
     return raw
 
