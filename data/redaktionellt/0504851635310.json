@@ -1,0 +1,32 @@
+{
+  "granskad": true,
+  "meta": {
+    "granskning_not": "Första genomgången gjordes den 29 december 2026 och är inte uttömmande.",
+    "kommentar_not": "Politikern har inte kontaktats. Före publicering ska hen få fem arbetsdagar att kommentera varje uppgift."
+  },
+  "person_tillagg": {
+    "rubrik": "Språkrör för Miljöpartiet",
+    "ingress_roll": "språkrör för Miljöpartiet sedan 2023 och riksdagsledamot. Han var trafikborgarråd i Stockholm 2014–2022"
+  },
+  "arenden": [],
+  "utan_anmarkning": [],
+  "tidslinje": [],
+  "uppdrag": [],
+  "provningslogg": [
+    {
+      "datum_text": "Jan 2019",
+      "nyhet": "Uppgifter om påverkan på tjänstemäns utlåtanden i Stockholms trafikkontor",
+      "utfall": "Avvaktar",
+      "skal": "Uppgift står mot uppgift. Tidigare tjänstemän beskriver försök till påverkan, medan han säger att han som nämndordförande var skyldig att påpeka brister. Inget avgörande från myndighet eller revision har hittats.",
+      "kalla": [
+        0
+      ]
+    }
+  ],
+  "kallor": [
+    {
+      "titel": "SVT: Tidigare trafikdirektör om relationen till trafikborgarrådet",
+      "url": "https://www.svt.se/nyheter/lokalt/stockholm/tidigare-trafikdirektor-hellden-mp-forsokte-paverka-vara-utlatanden"
+    }
+  ]
+}

@@ -6,7 +6,7 @@ const M=[{k:'narvaro',n:'Närvaro',f:r=>r.narvaro==null?null:r.narvaro*100,e:' %
  {k:'fragor_per',n:'Skriftliga frågor',f:r=>r.fragor_per,e:'',d:1,t:'Skriftliga frågor till statsråd, i snitt per ledamot. Verktyget används mest av oppositionen.'},{k:'interpellationer_per',n:'Interpellationer',f:r=>r.interpellationer_per,e:'',d:1,t:'Interpellationer till statsråd, i snitt per ledamot. Verktyget används mest av oppositionen.'}];
 const har=D.perioder.flatMap(p=>p.rader);const K=M.filter(m=>har.some(r=>m.f(r)!=null));
 $('period').innerHTML=D.perioder.map((p,i)=>`<option value="${i}">${esc(p.period)}${i?'':' (pågår)'}</option>`).join('');
-const st=D.perioder.findIndex(p=>p.rader.some(r=>r.mojliga/r.personer>=100));$('period').value=st<0?0:st;let m=K[0];
+const st=D.perioder.findIndex(p=>p.rader.some(r=>r.mojliga/r.personer>=100));$('period').value=st<0?Math.min(1,D.perioder.length-1):st;let m=K[0];
 $('matt').innerHTML=K.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${!i}">${x.n}</button>`).join('');
 const v=(x,r)=>{const n=x.f(r);return n==null?'–':n.toLocaleString('sv-SE',{minimumFractionDigits:x.d,maximumFractionDigits:x.d})+x.e};
 const rita=()=>{const p=D.perioder[+$('period').value];if(!p)return;const R=[...p.rader].sort((a,b)=>(m.f(b)??-1)-(m.f(a)??-1)),max=m.max||Math.max(...R.map(r=>m.f(r)||0))||1;

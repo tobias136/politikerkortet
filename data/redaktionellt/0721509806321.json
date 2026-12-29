@@ -1,0 +1,37 @@
+{
+  "granskad": true,
+  "meta": {
+    "granskning_not": "Första genomgången gjordes den 29 december 2026 och är inte uttömmande.",
+    "kommentar_not": "Politikern har inte kontaktats. Före publicering ska hen få fem arbetsdagar att kommentera varje uppgift."
+  },
+  "person_tillagg": {
+    "rubrik": "Partiledare för Vänsterpartiet",
+    "ingress_roll": "partiledare för Vänsterpartiet sedan 2020 och riksdagsledamot sedan 2014"
+  },
+  "arenden": [],
+  "utan_anmarkning": [],
+  "tidslinje": [],
+  "uppdrag": [],
+  "provningslogg": [
+    {
+      "datum_text": "Juni–sept 2026",
+      "nyhet": "Granskning av uttalanden från Vänsterpartiets kandidater",
+      "utfall": "Tas inte med",
+      "skal": "Gäller andra personers uttalanden, inte partiledarens eget agerande. Samma regel gäller alla partiledare.",
+      "kalla": [
+        0,
+        1
+      ]
+    }
+  ],
+  "kallor": [
+    {
+      "titel": "SVT: Dadgostar om granskningen",
+      "url": "https://www.svt.se/nyheter/inrikes/dadgostar-om-v-granskningen-har-plockat-bort-dem"
+    },
+    {
+      "titel": "TV4: Nooshi Dadgostar svarar på granskningen",
+      "url": "https://www.tv4.se/artikel/60HN6umPKHytd2jDjwVVNp/nooshi-dadgostar-sjaelvklart-ska-de-laemna"
+    }
+  ]
+}

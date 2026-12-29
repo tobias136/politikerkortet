@@ -1,0 +1,119 @@
+{
+  "granskad": true,
+  "meta": {
+    "granskning_not": "Första genomgången gjordes den 29 december 2026 och är inte uttömmande.",
+    "kommentar_not": "Politikern har inte kontaktats. Före publicering ska hen få fem arbetsdagar att kommentera varje uppgift."
+  },
+  "person_tillagg": {
+    "rubrik": "Partiledare för Socialdemokraterna",
+    "ingress_roll": "partiledare för Socialdemokraterna sedan 2021 och riksdagsledamot. Hon var finansminister 2014–2021 och statsminister 2021–2022"
+  },
+  "arenden": [
+    {
+      "datum": "2022-06-02",
+      "datum_text": "Juni 2022",
+      "instans": "Konstitutionsutskottet",
+      "beteckning": "Betänkande 2021/22:KU20, avsnitt 4.14",
+      "typ": "ku_brist",
+      "amne": "Uttalande om ett statsråd under en pågående förundersökning, november 2021",
+      "kort": "Konstitutionsutskottet ansåg att hon som tillträdande statsminister borde ha undvikit ett uttalande om ett statsråd som omfattades av en förundersökning.",
+      "beslut": "Den tillträdande statsministern ”borde enligt utskottet ha undvikit att uttala sig på det sätt hon gjorde”. Utskottet påminde om att statsråd inte ska göra uttalanden som riskerar myndigheters och domstolars självständighet.",
+      "kalla": [
+        0
+      ]
+    }
+  ],
+  "utan_anmarkning": [
+    {
+      "beteckning": "Betänkande 2021/22:KU20, avsnitt 1.1",
+      "text": "Agerandet vid Europeiska rådets möte i december 2021 i förhållande till EU-nämndens mandat. Ingen kritik riktades mot statsministern.",
+      "kalla": [
+        0,
+        1
+      ]
+    }
+  ],
+  "tidslinje": [
+    {
+      "datum": "2021-12-21",
+      "datum_text": "Dec 2021",
+      "rubrik": "Larm vid statsministerns bostad",
+      "kort": "En anlitad städfirma utlöste larmet i statsministerns privata bostad, och en person utan uppehållstillstånd greps utanför. Säkerhetspolisen såg därefter över reglerna.",
+      "text": "En städfirma som Magdalena Andersson hade anlitat utlöste av misstag larmet i hennes bostad den 21 december 2021. Polisen grep en person utanför bostaden som saknade uppehållstillstånd. Säkerhetspolisen meddelade i januari 2022 att den skulle se över behovet av regeländringar. Städfirmans vd friades senare i tingsrätten.",
+      "offentlig_kommentar": "Magdalena Andersson uppgav att firman hade svarat ja på frågan om kollektivavtal, att hon alltid betalat vitt och att hon avslutat kontakten med firman.",
+      "kalla": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    }
+  ],
+  "uppdrag": [],
+  "provningslogg": [
+    {
+      "datum_text": "Juni 2022",
+      "nyhet": "Konstitutionsutskottets granskning av uttalande om ett statsråd under förundersökning",
+      "utfall": "Avgjort ärende",
+      "skal": "Avgörande från konstitutionsutskottet. Kritik, vikt 5.",
+      "kalla": [
+        0
+      ]
+    },
+    {
+      "datum_text": "Juni 2022",
+      "nyhet": "Konstitutionsutskottets granskning av regeringens agerande gentemot Coronakommissionen",
+      "utfall": "Avvaktar",
+      "skal": "Utskottet pekade på brister, men ställningstagandet riktar sig till Regeringskansliet. Avsnitt 2.3 ska läsas i sin helhet innan det avgörs om uppgiften hör till hennes profil.",
+      "kalla": [
+        0,
+        7
+      ]
+    },
+    {
+      "datum_text": "Dec 2021",
+      "nyhet": "Larm vid statsministerns bostad",
+      "utfall": "Faktahändelse",
+      "skal": "Rör statsministerns säkerhet. Belagt i SVT och TV4. Den gripna personen pekas inte ut.",
+      "kalla": [
+        2,
+        5
+      ]
+    }
+  ],
+  "kallor": [
+    {
+      "titel": "Riksdagen: Granskningsbetänkande 2021/22:KU20",
+      "url": "https://data.riksdagen.se/dokument/H901KU20.html"
+    },
+    {
+      "titel": "Riksdagen: Debatten om betänkande 2021/22:KU20",
+      "url": "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/betankande/granskningsbetankande_H901KU20/"
+    },
+    {
+      "titel": "SVT: Efter gripandet vid statsministerns bostad",
+      "url": "https://www.svt.se/nyheter/inrikes/efterlyst-stadare-utanfor-statsministerns-bostad-forundersokning-inledd"
+    },
+    {
+      "titel": "SVT: Säkerhetspolisen ska se om det finns behov av regeländringar",
+      "url": "https://www.svt.se/nyheter/inrikes/statsministerns-sakerhet-ar-sjalvklart-hogsta-prioritet"
+    },
+    {
+      "titel": "SVT: Städbolagets vd friad i tingsrätten",
+      "url": "https://www.svt.se/nyheter/inrikes/stadbolag-som-anlitade-magdalena-anderssons-staderska-friat"
+    },
+    {
+      "titel": "TV4: Säkerhetspolisen ser över regeländring efter händelsen vid statsministerns bostad",
+      "url": "https://www.tv4.se/artikel/Wdrm8BpODoY3EffeL2YMF/efterlyst-staedare-gripen-i-magdalena-anderssons-bostad"
+    },
+    {
+      "titel": "SVT: Magdalena Anderssons kommentar",
+      "url": "https://www.svt.se/nyheter/inrikes/magalena-andersson-om-stadavslojandet-har-naturligtvis-alltid-betalat-vitt"
+    },
+    {
+      "titel": "SVT: Enigt utskott kritiserar regeringen",
+      "url": "https://www.svt.se/nyheter/inrikes/andersson-far-coronabetyg-av-ku"
+    }
+  ]
+}

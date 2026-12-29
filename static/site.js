@@ -17,6 +17,7 @@ const PK=(()=>{
     {k:'fragor',n:'Skriftliga frågor',kort:'Frågor'},{k:'interpellationer',n:'Interpellationer',kort:'Interpellationer'},
     {k:'mot_partiet',n:'Röster mot partiet',kort:'Mot partiet',f:r=>r.mot_partiet==null?'–':tal(r.mot_partiet*100,1)+' %',u:r=>r.med_linje?`${tal(r.avvikelser)} av ${tal(r.med_linje)}`:''}
   ].map(m=>({f:r=>tal(r[m.k]),u:()=>'',...m}));
+  const stdPer=(D.perioder.find(p=>D.personer.some(x=>(x.perioder?.[p]?.mojliga||0)>=100)))||D.perioder[1]||D.perioder[0];
   const lager={las(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},spara(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
   /* Följ: sparas bara i besökarens webbläsare, med de tal som gällde vid senaste besöket */
@@ -58,5 +59,5 @@ const PK=(()=>{
     document.querySelectorAll('[data-bild]').forEach(e=>{if(S.visaPortratt===false)return;const im=new Image();im.alt=e.dataset.alt||'';im.onload=()=>{e.appendChild(im);document.querySelectorAll('[data-fotokredit]').forEach(x=>x.hidden=false)};im.src=e.dataset.bild});
     if(S.visaAnnonser)document.querySelectorAll('[data-annons]').forEach(e=>{e.hidden=false});
     ritaFoljer()});
-  return {D,S,byId,esc,norm,slug,tal,pk,url,av,MATT,lager,foljer,satt,sett,nytt,foKnapp,ritaFoljer,sok,jamfor,huvud,periodVal,kopiera};
+  return {stdPer,D,S,byId,esc,norm,slug,tal,pk,url,av,MATT,lager,foljer,satt,sett,nytt,foKnapp,ritaFoljer,sok,jamfor,huvud,periodVal,kopiera};
 })();

@@ -1,0 +1,87 @@
+{
+  "granskad": true,
+  "meta": {
+    "granskning_not": "Första genomgången gjordes den 29 december 2026 och är inte uttömmande.",
+    "kommentar_not": "Politikern har inte kontaktats. Före publicering ska hen få fem arbetsdagar att kommentera varje uppgift."
+  },
+  "person_tillagg": {
+    "rubrik": "Partiledare för Sverigedemokraterna",
+    "ingress_roll": "partiledare för Sverigedemokraterna sedan 2005 och riksdagsledamot sedan 2010"
+  },
+  "arenden": [],
+  "utan_anmarkning": [],
+  "tidslinje": [
+    {
+      "datum": "2026-06-10",
+      "datum_text": "Juni 2026",
+      "rubrik": "Partiets bolag köpte partiledarens bok",
+      "kort": "Merparten av upplagan av hans bok från 2018, utgiven på hans eget förlag, köptes av Sverigedemokraternas dotterbolag, enligt TV4:s Kalla fakta.",
+      "text": "TV4:s Kalla fakta rapporterade i juni 2026 att merparten av upplagan av Jimmie Åkessons bok Det moderna folkhemmet såldes till Sverigedemokraternas dotterbolag. Boken gavs ut 2018 på hans eget förlag. Partiet uppger att upplagan byggde på beställningar från lokalföreningar och en affärsplan.",
+      "offentlig_kommentar": "Jimmie Åkesson kallade affären ”en helt legitim affärsmässig sak” och sade att delar av granskningen är felaktiga eller påhittade.",
+      "kalla": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "uppdrag": [],
+  "provningslogg": [
+    {
+      "datum_text": "Juni 2026",
+      "nyhet": "Partiets dotterbolag köpte partiledarens bok",
+      "utfall": "Faktahändelse",
+      "skal": "Rör en affär mellan partiledaren och partiet, som får offentligt stöd. Köpet är bekräftat av partiet. Belopp och omdömen som är omtvistade återges inte.",
+      "kalla": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "datum_text": "Juni 2026",
+      "nyhet": "Uppgift om att ett styrelseuppdrag inte anmälts till riksdagens ekonomiska register",
+      "utfall": "Avvaktar",
+      "skal": "Uppgiften bygger på en redaktion. Den ska kontrolleras mot registret eller Riksdagsförvaltningen. Bekräftas den blir den ett beslut enligt ärendekatalogen.",
+      "kalla": [
+        3
+      ]
+    },
+    {
+      "datum_text": "Maj 2024",
+      "nyhet": "TV4:s granskning av anonyma konton kopplade till partiets kommunikationsavdelning",
+      "utfall": "Avvaktar",
+      "skal": "Uppgift står mot uppgift om partiledarens kännedom och om hur verksamheten ska beskrivas.",
+      "kalla": [
+        4,
+        5
+      ]
+    }
+  ],
+  "kallor": [
+    {
+      "titel": "TV4: Jimmie Åkesson sålde sina egna böcker till partiets dotterbolag",
+      "url": "https://www.tv4.se/artikel/49nhXmCAFIGWCviSWL6bhc/akesson-gjorde-privat-miljonaffaer-med-sitt-eget-parti"
+    },
+    {
+      "titel": "Göteborgs-Posten: Åkessons storsäljare köptes av partiets eget bolag (TT)",
+      "url": "https://www.gp.se/nyheter/sverige/akessons-storsaljare-koptes-av-sds-eget-bolag.57e7292d-9f16-5c16-9a2f-ce647b8604e2"
+    },
+    {
+      "titel": "TV4: Åkessons svar på granskningen",
+      "url": "https://www.tv4.se/artikel/6I5RekDuY11NFMit9GlAqY/akessons-svar-om-avsloejandet-hopkok"
+    },
+    {
+      "titel": "TV4: Uppgift om styrelsepost som inte anmälts",
+      "url": "https://www.tv4.se/artikel/7IDUIG4vj5B0BvR2LfJw93/jimmie-akesson-kan-bryta-mot-lagen-anmaelde-inte-styrelsepost"
+    },
+    {
+      "titel": "TV4: Jimmie Åkesson kommenterar Kalla fakta",
+      "url": "https://www.tv4.se/artikel/3yw650jSk4MsycIkVlAusv/haer-brinner-jimmie-akesson-till-har-ni-ingen-humor"
+    },
+    {
+      "titel": "SVT: Åkesson om granskningen",
+      "url": "https://www.svt.se/nyheter/inrikes/akesson-sd-om-anklagelserna-om-en-trollfabrik-har-ingenting-att-dolja"
+    }
+  ]
+}

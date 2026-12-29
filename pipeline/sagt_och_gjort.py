@@ -18,7 +18,9 @@ import argparse
 import csv
 import io
 import json
+import re
 import sys
+import time
 import urllib.request
 import zipfile
 from collections import defaultdict
@@ -35,13 +37,13 @@ INTE_FORFATTARE = {"stalldtill", "besvaradav", "ställd till", "besvarad av"}
 FALT = {  # vårt namn -> möjliga kolumnnamn i datasetet
     "iid": ("id", "intressent_id"), "typ": ("dokumenttyp", "doktyp"), "datum": ("datum",),
     "roll": ("roll",), "talartid": ("talartid",),
-    "titel": ("titel",), "dok": ("dokument_id", "dok_id"),
+    "titel": ("titel",), "dok": ("dokument_id", "dok_id"), "talare": ("talare",), "parti": ("parti",),
 }
 RUBRIK = {"motioner": "Motion", "fragor": "Skriftlig fråga", "interpellationer": "Interpellation", "anforanden": "Anförande"}
 
 
 def hamta(path: Path) -> Path:
-    if not path.exists():
+    if not path.exists() or time.time() - path.stat().st_mtime > 20 * 3600:  # högst en hämtning per dygn
         path.parent.mkdir(parents=True, exist_ok=True)
         print(f"Laddar ned {URL}", file=sys.stderr)
         req = urllib.request.Request(URL, headers={"User-Agent": riksdagen.USER_AGENT})
@@ -67,6 +69,19 @@ def las_rader(path: Path):
             yield {k: (rad[i].strip() if i is not None and i < len(rad) else "") for k, i in karta.items()}
 
 
+TOMT_ID = "00000000-0000-0000-0000-000000000000"
+
+
+def namnnyckel(namn: str, parti: str) -> str:
+    return f"namn:{namn.strip().lower()}|{parti.strip().upper()}"
+
+
+def bildkod(person: dict) -> str | None:
+    """Anföranden i datasetet har inte intressent-id utan koden som också står i porträttets adress."""
+    m = re.search(r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})", (person.get("bild_url") or "").lower())
+    return m[1] if m else None
+
+
 def indexera(rader) -> dict[str, list[tuple[str, str, int, str, str]]]:
     """intressent_id -> [(datum, nyckel, talartid i sekunder, titel, dokument-id)]"""
     idx: dict[str, list] = defaultdict(list)
@@ -78,15 +93,22 @@ def indexera(rader) -> dict[str, list[tuple[str, str, int, str, str]]]:
             sek = int(float(r["talartid"] or 0))
         except ValueError:
             sek = 0
-        idx[r["iid"]].append((r["datum"][:10], nyckel, sek, r.get("titel", ""), r.get("dok", "")))
+        iid = r["iid"].lower()
+        if not iid or iid == TOMT_ID:  # några procent av anförandena saknar id, para ihop på namn och parti
+            iid = namnnyckel(r.get("talare", ""), r.get("parti", ""))
+        idx[iid].append((r["datum"][:10], nyckel, sek, r.get("titel", ""), r.get("dok", "")))
     return idx
 
 
 def ladda_voteringar() -> dict[str, dict]:
+    import voteringar
     out = {}
-    for f in (ROOT / "data" / "voteringar").glob("*.json"):
+    for f in sorted((ROOT / "data" / "voteringar").glob("*.json")):
         v = json.loads(f.read_text(encoding="utf-8"))
-        out[v["rm"]] = v["personer"]
+        if voteringar.komplett(v):
+            out[v["rm"]] = v["personer"]
+        else:
+            print(f"  {v['rm']}: voteringarna är ofullständiga och används inte. Kör voteringar.py --rm {v['rm']}", file=sys.stderr)
     return out
 
 
@@ -107,7 +129,8 @@ def senaste(egna: list[tuple], antal: int = 8) -> list[dict]:
 def fyll(raw: dict, idx: dict, voter: dict) -> dict:
     """Räknar om perioderna för en person. Perioder utan någon aktivitet tas bort."""
     iid = raw["person"]["intressent_id"]
-    egna = idx.get(iid, [])
+    person = raw["person"]
+    egna = list(idx.get(iid.lower(), [])) + idx.get(bildkod(person) or "-", []) + idx.get(namnnyckel(person.get("namn", ""), person.get("parti") or ""), [])
     nya = []
     for p in raw.get("perioder", []):
         start, slut = p["from"], p["tom"][:10]
@@ -124,6 +147,7 @@ def fyll(raw: dict, idx: dict, voter: dict) -> dict:
             else:
                 per_rm[rm] = {}
         p["riksmoten"] = per_rm
+        p["voteringar_saknas"] = [rm for rm in per_rm if rm not in voter]
         tot = sum(r.get("voteringar", {}).get("totalt", 0) for r in per_rm.values())
         fr = sum(r.get("voteringar", {}).get("Frånvarande", 0) for r in per_rm.values())
         p["narvaro"] = round((tot - fr) / tot, 4) if tot else None
@@ -144,6 +168,8 @@ def main(argv: list[str] | None = None) -> int:
         CACHE.unlink()
     idx = indexera(las_rader(Path(args.zip) if args.zip else hamta(CACHE)))
     voter = ladda_voteringar()
+    if not any(n == "anforanden" for f in (ROOT / "data" / "riksdagen").glob("*.json") for n in [x[1] for x in idx.get(bildkod(json.loads(f.read_text(encoding="utf-8"))["person"]) or "-", [])]):
+        print("VARNING: inga anföranden kunde kopplas till någon person. Riksdagen kan ha ändrat filen.", file=sys.stderr)
     filer = sorted((ROOT / "data" / "riksdagen").glob("*.json"))
     for f in filer:
         raw = fyll(json.loads(f.read_text(encoding="utf-8")), idx, voter)

@@ -113,7 +113,7 @@ def sida(*, titel: str, besk: str, innehall: str, sajt: dict, aktiv: str = "", r
 MATT = [
     ("narvaro", "Närvaro vid voteringar", "Andel voteringar där ledamoten röstade ja, nej eller avstod."),
     ("aktivitet", "Aktivitet totalt", "Alla anföranden, motioner, skriftliga frågor och interpellationer."),
-    ("anforanden", "Anföranden", "Inlägg i kammarens debatter."),
+    ("anforanden", "Anföranden", "Inlägg i kammarens debatter, även repliker."),
     ("motioner", "Motioner", "Förslag till riksdagen, även sådana som skrivits tillsammans med andra."),
     ("fragor", "Skriftliga frågor", "Frågor till ett statsråd som besvaras skriftligt."),
     ("interpellationer", "Interpellationer", "Frågor till ett statsråd som debatteras i kammaren."),
@@ -128,6 +128,12 @@ def varde(key: str, r: dict) -> str:
     if v is None:
         return "–"
     return f"{tal(v * 100)} %" if key == "narvaro" else f"{tal(v * 100, 1)} %" if key == "mot_partiet" else tal(v)
+
+
+def valj_period(index: dict) -> str | None:
+    """Senaste perioden med tillräckligt underlag, annars den senast avslutade."""
+    per = [p for p in index["perioder"] if not (index["statsrad"] and p == index.get("senaste"))]
+    return next((p for p in per if (index["perioder"][p].get("mojliga") or 0) >= 100), per[1] if len(per) > 1 and per[0] == index.get("senaste") else per[0] if per else None)
 
 
 def _kallor(card: dict):
@@ -151,7 +157,7 @@ def nyckeltal(index: dict, alla: list[dict]) -> str:
     perioder = [p for p in index["perioder"] if not (index["statsrad"] and p == index.get("senaste"))]
     if not perioder:
         return ""
-    vald = next((p for p in perioder if (index["perioder"][p].get("mojliga") or 0) >= 100), perioder[0])
+    vald = valj_period(index)
     flikar = "".join(f'<button type="button" data-p="{i}" aria-pressed="{str(p == vald).lower()}">{e(p)}{" (pågår)" if p == index.get("senaste") else ""}</button>' for i, p in enumerate(perioder))
     paneler = []
     for i, per in enumerate(perioder):
@@ -184,36 +190,39 @@ def nyckeltal(index: dict, alla: list[dict]) -> str:
                 if 0 < (r.get("mojliga") or 0) < 100:
                     not_ = f"Bara {r['mojliga']} voteringar hittills, så siffran kan ändras mycket. "
                 not_ += PANDEMI if per == "2018–2022" else KVITTNING
-            if key == "aktivitet" and b is not None:
+            if key == "aktivitet" and index.get("ledare"):
+                not_ = "Partiledare, gruppledare och talmän får inget betyg, eftersom deras uppdrag skiljer sig från andra ledamöters."
+            elif key == "aktivitet" and b is not None:
                 not_ = "I betyget väger höga antal av samma slag mindre, så att bredd lönar sig."
             rader.append(f'<div class="kt"><div class="kn"><h3>{namn}</h3><p>{vad}</p></div><div class="kv num">{varde(key, r)}{extra}</div>'
                          f'<div class="ks"><div class="strip" data-k="{key}" data-per="{e(per)}" aria-hidden="true"></div><p>{lage} {betyg}</p>{f"<p>{e(not_)}</p>" if not_ else ""}</div></div>')
         paneler.append(f'<div class="panel" data-panel="{i}"{"" if per == vald else " hidden"}>{"".join(rader)}</div>')
     return (f'<section id="nyckeltal"><h2>Nyckeltal</h2><p class="lead">Varje streck är en ledamot på sajten. Det tjocka strecket är {e(index["namn"])}.</p>'
             f'<div class="seg" id="kt-per" role="group" aria-label="Mandatperiod">{flikar}</div>{"".join(paneler)}'
-            f'<p class="fine">Betyget går från 1 till 99 och visar placeringen bland ledamöterna på sajten under samma mandatperiod. <a href="../om.html#siffror">Så räknas siffrorna</a></p></section>')
+            f'<p class="fine">{"" if index.get("ledare") else "Betyget går från 1 till 99 och visar placeringen bland ledamöterna på sajten under samma mandatperiod. "}<a href="../om.html#siffror">Så räknas siffrorna</a></p></section>')
 
 
 def sammanfattning(card: dict, index: dict, beslut: list[dict]) -> list[str]:
     P = card["person"]
     ut = [f"{P['namn']} är {P['ingress_roll']}."]
-    if index.get("sedan") and not index["statsrad"]:
+    if index.get("sedan") and not index["statsrad"] and not P.get("egen_ingress"):
         ut[0] = ut[0][:-1] + f", i riksdagen första gången {index['sedan']}."
-    per = next((p for p in index["perioder"] if (index["perioder"][p].get("mojliga") or 0) >= 100), next(iter(index["perioder"]), None))
-    if per and not (index["statsrad"] and per == index.get("senaste")):
+    per = valj_period(index)
+    if per:
         r = index["perioder"][per]
-        s = f"Under mandatperioden {per}: " + lista([ant(r.get("anforanden") or 0, "anförande", "anföranden"), ant(r.get("motioner") or 0, "motion", "motioner"),
-                                                      ant(r.get("fragor") or 0, "skriftlig fråga", "skriftliga frågor"), ant(r.get("interpellationer") or 0, "interpellation", "interpellationer")])
+        s = f"Under mandatperioden {per}: " + lista([ant(r[k], a, b) for k, a, b in (("anforanden", "anförande", "anföranden"), ("motioner", "motion", "motioner"),
+                                                      ("fragor", "skriftlig fråga", "skriftliga frågor"), ("interpellationer", "interpellation", "interpellationer")) if r.get(k)] or ["inga registrerade insatser"])
         if r.get("narvaro") is not None:
             s += f". Närvaron vid voteringar var {tal(r['narvaro'] * 100)} procent"
         ut.append(s + ".")
     if card["meta"].get("granskad"):
         vikt = [b for b in beslut if b["vikt"] > 0]
-        ut.append((f"{ord_(len(beslut)).capitalize()} beslut från domstol eller myndighet finns på profilen" + (f", varav {ord_(len(vikt))} med kritik eller konstaterad brist." if vikt else ", inget med kritik."))
+        ut.append(f"{ord_(len(beslut)).capitalize()} beslut från domstol eller myndighet med kritik eller konstaterad brist finns på profilen." if beslut and len(vikt) == len(beslut) else
+                  (f"{ord_(len(beslut)).capitalize()} beslut från domstol eller myndighet finns på profilen" + (f", varav {ord_(len(vikt))} med kritik eller konstaterad brist." if vikt else ", inget med kritik."))
                   if beslut else "Inga beslut från domstol eller myndighet finns registrerade.")
         n = len(card["tidslinje"])
         if n:
-            ut.append(f"{ord_(n).capitalize() if n > 1 else 'En'} {'uppmärksammad händelse' if n == 1 else 'uppmärksammade händelser'} har klarat prövningen. Inga domar är registrerade.")
+            ut.append(f"{ord_(n).capitalize() if n > 1 else 'En'} {'uppmärksammad händelse' if n == 1 else 'uppmärksammade händelser'} har klarat prövningen.")
     return ut
 
 
@@ -239,8 +248,9 @@ def profil(card: dict, index: dict, alla: list[dict], katalog: dict, sajt: dict)
 
     nt = nyckeltal(index, alla)
     if nt:
-        per = next((p for p in index["perioder"] if (index["perioder"][p].get("mojliga") or 0) >= 100 and not (index["statsrad"] and p == index.get("senaste"))), None) or next(iter(index["perioder"]))
-        S.append(("nyckeltal", "Nyckeltal", nt, f'{varde("narvaro", index["perioder"][per])} närvaro', f"Mandatperioden {per}"))
+        per = valj_period(index)
+        r = index["perioder"][per]
+        S.append(("nyckeltal", "Nyckeltal", nt, f'{varde("narvaro", r)} närvaro' if r.get("narvaro") is not None else ant(r["anforanden"], "anförande", "anföranden"), f"Mandatperioden {per}"))
 
     if G:
         rader = "".join(
@@ -248,8 +258,8 @@ def profil(card: dict, index: dict, alla: list[dict], katalog: dict, sajt: dict)
             f'<h3>{e(c["amne"])}</h3><p>{e(c["kort"])}</p><blockquote>{e(c["beslut"])}</blockquote>'
             f'<p class="sr1"><span class="tag">{"Kritik eller konstaterad brist, vikt " + str(c["vikt"]) if c["vikt"] else "Uttalande utan kritik"}</span> Visas till {MANADER[c["till"].month - 1]} {c["till"].year}. Källa: {srcs(c["kalla"])}</p></article>' for c in beslut)
         nk = ("<h3 class=\"u\">Granskningar utan kritik</h3><ul class=\"pl\">" + "".join(f'<li><b>{e(u["beteckning"])}.</b> {e(u["text"])} <span class="fine">Källa: {srcs(u["kalla"])}</span></li>' for u in utan) + "</ul>") if utan else ""
-        S.append(("beslut", "Beslut", f'<section id="beslut"><h2>Beslut</h2><p class="lead">Bara avgöranden från domstol eller myndighet, återgivna så nära instansens egna ord som möjligt.</p>{rader or "<p>Inga beslut registrerade.</p>"}{nk}</section>',
-                  str(len(beslut)), f'{sum(c["vikt"] > 0 for c in beslut)} med kritik eller brist, {len(utan)} granskningar utan kritik, inga domar'))
+        S.append(("beslut", "Beslut", f'<section id="beslut"><h2>Beslut</h2><p class="lead">Bara avgöranden från domstol eller myndighet, återgivna så nära instansens egna ord som möjligt. Varje beslut visas i två till tio år, beroende på slag, och tas sedan bort. Konstitutionsutskottet granskar bara statsråd, så den som inte suttit i regeringen har sällan några beslut här.</p>{rader or "<p>Inga beslut registrerade.</p>"}{nk}</section>',
+                  str(len(beslut)), f'{sum(c["vikt"] > 0 for c in beslut)} med kritik eller brist, {len(utan)} granskningar utan kritik'))
         rader = "".join(
             f'<article class="it"><p class="wh"><time datetime="{e(t["datum"])}">{e(t["datum_text"])}</time></p><h3>{e(t.get("rubrik"))}</h3><p>{e(t.get("kort") or t["text"])}</p>'
             f'<details><summary>Läs hela beskrivningen</summary><p>{e(t["text"])}</p>{"<p>" + e(t["offentlig_kommentar"]) + "</p>" if t.get("offentlig_kommentar") else ""}<p>Politikerns kommentar till sajten är inte inhämtad.</p></details>'
@@ -263,7 +273,7 @@ def profil(card: dict, index: dict, alla: list[dict], katalog: dict, sajt: dict)
             if rr:
                 gh += f'<h3 class="u" id="grp-{gid}">{gn} ({len(rr)})</h3><div class="lg">' + "".join(
                     f'<details><summary><span class="wh">{e(r["datum_text"])}</span><span>{e(r["nyhet"])}</span></summary><p>{e(r["skal"])}</p><p class="sr1">Källa: {srcs(r["kalla"])}</p></details>' for r in rr) + "</div>"
-        S.append(("provade", "Prövade nyheter", f'<section id="provade"><h2>Prövade nyheter</h2><p class="lead">Varje uppmärksammad nyhet prövas mot samma frågor. Öppna en rad för att se varför den togs med eller inte.</p>{gh or "<p>Inga prövade nyheter.</p>"}</section>', str(len(LOG)), ", ".join(antal)))
+        S.append(("provade", "Prövade nyheter", f'<section id="provade"><h2>Prövade nyheter</h2><p class="lead">Varje uppmärksammad nyhet prövas mot samma frågor. Öppna en rad för att se varför den togs med eller inte.{" " + e(M["granskning_not"]) if M.get("granskning_not") else ""}</p>{gh or "<p>Inga prövade nyheter.</p>"}</section>', str(len(LOG)), ", ".join(antal)))
     else:
         S.append(("nyheter", "Nyheter och beslut", '<section id="nyheter"><h2>Nyheter och beslut</h2><p class="note">Nyheter, beslut och händelser om den här personen är inte prövade ännu. Tills dess visar profilen bara uppgifter från riksdagen. Att avsnittet är tomt säger alltså inget om personen. <a href="../om.html#granskning">Så prövas nyheter</a></p></section>', "Inte prövade ännu", ""))
 

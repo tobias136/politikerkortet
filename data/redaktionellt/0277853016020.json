@@ -1,0 +1,76 @@
+{
+  "granskad": true,
+  "meta": {
+    "granskning_not": "Första genomgången gjordes den 29 december 2026 och är inte uttömmande.",
+    "kommentar_not": "Politikern har inte kontaktats. Före publicering ska hen få fem arbetsdagar att kommentera varje uppgift."
+  },
+  "person_tillagg": {
+    "rubrik": "Utbildningsminister och partiledare för Liberalerna",
+    "ingress_roll": "utbildningsminister och partiledare för Liberalerna sedan 2025"
+  },
+  "arenden": [],
+  "utan_anmarkning": [],
+  "tidslinje": [
+    {
+      "datum": "2025-07-04",
+      "datum_text": "Juli 2025",
+      "rubrik": "Felaktig uppgift om examen i cv",
+      "kort": "Hennes profil på Linkedin angav en masterexamen från Åbo akademi som inte var avlagd. Uppgiften granskades av Aftonbladet när hon var nytillträdd utbildningsminister.",
+      "text": "Aftonbladet rapporterade i juli 2025 att Simona Mohamssons profil på Linkedin angav en masterexamen från Åbo akademi. Universitetet uppgav att ingen avlagd examen fanns registrerad, men att hon läst en kurs där. Hon hade då nyligen tillträtt som utbildnings- och integrationsminister.",
+      "offentlig_kommentar": "Hon svarade att hon inte fullföljde studierna på grund av arbete.",
+      "kalla": [
+        0,
+        1
+      ]
+    }
+  ],
+  "uppdrag": [],
+  "provningslogg": [
+    {
+      "datum_text": "Maj 2026",
+      "nyhet": "Kunde inte nämna alla fyra grundlagar i ett tv-program",
+      "utfall": "Tas inte med",
+      "skal": "Ett svar i ett underhållningsprogram, inte en händelse i uppdraget.",
+      "kalla": [
+        2
+      ]
+    },
+    {
+      "datum_text": "Okt 2025",
+      "nyhet": "Riksrevisionens kritik mot styrningen kring olämpliga lärare",
+      "utfall": "Tas inte med",
+      "skal": "Kritiken gäller regeringens och myndigheternas styrning, inte ett namngivet statsråd.",
+      "kalla": [
+        3
+      ]
+    },
+    {
+      "datum_text": "Juli 2025",
+      "nyhet": "Felaktig uppgift om examen i cv",
+      "utfall": "Faktahändelse",
+      "skal": "Rör uppgifter hon själv lämnat om sina meriter för den offentliga rollen. Rapporterat av Aftonbladet och TT och bekräftat av henne.",
+      "kalla": [
+        0,
+        1
+      ]
+    }
+  ],
+  "kallor": [
+    {
+      "titel": "Göteborgs-Posten: Utbildningsministern har ingen masterexamen",
+      "url": "https://www.gp.se/politik/utbildningsministerns-cv-tabbe-har-ingen-masterexamen.ad3acfaf-364c-43a3-baf5-10137bdf0a5f"
+    },
+    {
+      "titel": "Sweden Herald: Simona Mohamssons cv på Linkedin (TT)",
+      "url": "https://swedenherald.com/article/simona-mohamssons-linkedin-cv-misstates-masters-degree-completion"
+    },
+    {
+      "titel": "TV4: Simona Mohamsson om grundlagarna",
+      "url": "https://www.tv4.se/artikel/2zyVyNbFat3GYyo3M3eZrS/simona-mohamssons-tabbe-kunde-inte-sveriges-grundlag"
+    },
+    {
+      "titel": "SVT: Ministern om Riksrevisionens kritik",
+      "url": "https://www.svt.se/nyheter/inrikes/ministern-kommunerna-maste-skarpa-sig"
+    }
+  ]
+}

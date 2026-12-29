@@ -11,6 +11,8 @@ python pipeline/build_site.py             # bygg site/
 python -m http.server -d site 8000        # titta på http://localhost:8000
 ```
 
+Voteringar för avslutade riksmöten hämtas bara en gång, och filen Sagt och gjort högst en gång per dygn. Riksmöten med avklippta voteringar visas inte.
+
 `--snabb` laddar ned voteringsdataset per riksmöte och datasetet Sagt och gjort i stället för att fråga API:et om varje person. Utan `--snabb` hämtas allt person för person, vilket tar timmar. `--limit 10` hämtar bara tio personer för att testa.
 
 Inga externa Python-paket behövs (Python 3.9+). `python tests/test_build.py` testar bygget med påhittade personer, utan nätverk.

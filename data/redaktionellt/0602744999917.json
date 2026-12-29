@@ -1,0 +1,81 @@
+{
+  "granskad": true,
+  "meta": {
+    "granskning_not": "Första genomgången gjordes den 29 december 2026 och är inte uttömmande.",
+    "kommentar_not": "Politikern har inte kontaktats. Före publicering ska hen få fem arbetsdagar att kommentera varje uppgift."
+  },
+  "person_tillagg": {
+    "rubrik": "Näringsminister och partiledare för Centerpartiet",
+    "ingress_roll": "näringsminister sedan december 2026 och partiledare för Centerpartiet sedan 2025"
+  },
+  "arenden": [],
+  "utan_anmarkning": [],
+  "tidslinje": [
+    {
+      "datum": "2026-12-22",
+      "datum_text": "Dec 2026",
+      "rubrik": "Konkurser i bolag hon investerat i",
+      "kort": "Sju bolag som näringsministern varit delägare i har gått i konkurs under fem år. Offentliga aktörer förlorade över 20 miljoner kronor, enligt Sveriges Radio.",
+      "text": "Sveriges Radio rapporterade i december 2026 att sju bolag som Elisabeth Thand Ringqvist varit delägare i genom investeringsbolag gått i konkurs under de senaste fem åren. Offentliga aktörer förlorade sammanlagt över 20 miljoner kronor. Hon har själv uppgett att hon investerat i 40 till 50 bolag.",
+      "offentlig_kommentar": "Hon säger att det är olyckligt när bolag inte klarar sig. Enligt Sveriges Radio har hon sålt sina aktier i det ena investeringsbolaget och ska avveckla det andra före årsskiftet.",
+      "kalla": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "uppdrag": [],
+  "provningslogg": [
+    {
+      "datum_text": "Dec 2026",
+      "nyhet": "Konkurser i bolag som näringsministern investerat i",
+      "utfall": "Faktahändelse",
+      "skal": "Rör offentliga medel inom ministerns ansvarsområde. Rapporterat av Sveriges Radio och TT.",
+      "kalla": [
+        0,
+        1
+      ]
+    },
+    {
+      "datum_text": "Dec 2026",
+      "nyhet": "Uppgifter om samtal med ledamöter som röstade emot partilinjen i statsministeromröstningen",
+      "utfall": "Avvaktar",
+      "skal": "Bygger på en anonym källa.",
+      "kalla": [
+        3
+      ]
+    },
+    {
+      "datum_text": "Mars 2026",
+      "nyhet": "Innehav på två procent i ett privat vårdbolag",
+      "utfall": "Avvaktar",
+      "skal": "Bygger på en redaktion. Hon säger att hon inte ser någon intressekonflikt och att hon skulle avstå från att rösta om ett beslut rörde bolaget.",
+      "kalla": [
+        4
+      ]
+    }
+  ],
+  "kallor": [
+    {
+      "titel": "Sveriges Radio: Näringsministerns konkurser",
+      "url": "https://www.sverigesradio.se/artikel/9369429"
+    },
+    {
+      "titel": "TV4: Näringsministern investerade, bolag gick i konkurs (TT)",
+      "url": "https://www.tv4.se/artikel/tt-261222-ringqvistbolag1-a639b05a/naringsministern-investerade-bolag-gick-i-konkurs"
+    },
+    {
+      "titel": "TV4 Play: Näringsministerns kommentar",
+      "url": "https://www.tv4play.se/klipp/c6cce6abfe4c1b5e84aa/video-naringsministern-investerade-bolag-gick-i-konkurs"
+    },
+    {
+      "titel": "Nyheter24: Kritik mot Centerledaren",
+      "url": "https://nyheter24.se/nyheter/politik/1535701-harda-kritiken-mot-c-ledaren-ett-monster-av-logner"
+    },
+    {
+      "titel": "TV4: Centerledaren deläger vårdbolag",
+      "url": "https://www.tv4.se/artikel/5xrdfdOc5NBuJt7caMs8Rt/c-ledaren-kraever-vinster-i-vaelfaerden-delaeger-vardbolag"
+    }
+  ]
+}

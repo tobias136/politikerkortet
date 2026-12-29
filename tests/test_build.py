@@ -74,6 +74,9 @@ def test_sagt_och_gjort() -> None:
     csvtext = ("id;född;kön;valkrets;dokumenttyp;subtyp;riksmöte;dokument_id;beteckning;organ;datum;talare;parti;roll;titel;talartid;tecken;aktiviteter\n"
                "P1;1970;man;X;mot;;2026/27;A;1;;2026-10-01;;S;undertecknare;T;;;\n"
                "P1;1970;man;X;anf;;2026/27;B;1;;2026-10-02;;S;talare;T;120;;\n"
+               "0A1B2C3D-0000-1111-2222-333344445555;1970;man;X;anf;;2026/27;E;1;;2026-10-04;Statsrådet Per Ett;S;anförande;U;60;;\n"
+               "00000000-0000-0000-0000-000000000000;0;-;-;anf;;2026/27;F;1;;2026-10-05;Per Ett;S;anförande;V;30;;\n"
+               "00000000-0000-0000-0000-000000000000;0;-;-;anf;;2026/27;G;1;;2026-10-05;Per Ett;M;anförande;V;30;;\n"
                "P1;1970;man;X;fr;;2026/27;C;1;;2026-10-03;;S;stalldtill;T;;;\n"
                "P1;1970;man;X;fr;;2022/23;D;1;;2023-01-03;;S;undertecknare;T;;;\n")
     with tempfile.TemporaryDirectory() as tmp:
@@ -81,16 +84,16 @@ def test_sagt_och_gjort() -> None:
         with zipfile.ZipFile(z, "w") as zf:
             zf.writestr("sagtochgjort.csv", csvtext)
         idx = sagt_och_gjort.indexera(sagt_och_gjort.las_rader(z))
-    raw = {"person": {"intressent_id": "P1"}, "perioder": [
+    raw = {"person": {"intressent_id": "P1", "namn": "Per Ett", "parti": "S", "bild_url": "https://x/0a1b2c3d-0000-1111-2222-333344445555_192.jpg"}, "perioder": [
         {"period": "2026–2030", "from": "2026-09-29", "tom": "2026-12-08"},
         {"period": "2022–2026", "from": "2022-09-26", "tom": "2026-09-28"},
         {"period": "2018–2022", "from": "2018-09-24", "tom": "2022-09-25"}]}
     voter = {"2026/27": {"P1": {"Ja": 8, "Nej": 1, "Avstår": 0, "Frånvarande": 1}}}
     r = sagt_och_gjort.fyll(raw, idx, voter)
     p = r["perioder"][0]
-    assert (p["motioner"], p["anforanden"], p["fragor"], p["talartid_s"], p["narvaro"]) == (1, 1, 0, 120, 0.9), p
+    assert (p["motioner"], p["anforanden"], p["fragor"], p["talartid_s"], p["narvaro"]) == (1, 3, 0, 210, 0.9), p
     assert [x["period"] for x in r["perioder"]] == ["2026–2030", "2022–2026"], r["perioder"]  # tom period tas bort
-    assert r["senaste"][0]["titel"] == "T" and r["senaste"][0]["datum"] == "2026-10-02", r["senaste"]
+    assert r["senaste"][0]["titel"] == "V" and r["senaste"][0]["datum"] == "2026-10-05", r["senaste"]
     print("Sagt och gjort läses rätt.")
 
 
@@ -106,6 +109,32 @@ def test_riksmoten() -> None:
     ny = {"perioder": [{"period": "2022–2026", "riksmoten": {"2026/27": v(18, 0)}, "narvaro": 1.0, "anforanden": 1}]}
     assert build_site.normalisera(ny)["perioder"] == [], "nyvald fick en period hen inte satt i"
     print("Riksmöten hamnar i rätt mandatperiod.")
+
+
+def test_voteringsfil() -> None:
+    """Riksdagens fil saknar rubrikrad, och avklippta hämtningar får inte användas."""
+    sys.path.insert(0, str(ROOT / "pipeline"))
+    import voteringar
+    g = "A1B2C3D4-0000-1111-2222-3333444455%02d"
+    rad = lambda v, i, p, r: f'"2025/26","AU{v}","{g % v}","{v}","Namn, {i}","01234567890{i}","{p}","Län","{r}","sakfrågan","huvud","12","man","2025-10-1{v} 16:00:00"'  # noqa: E731
+    rader = voteringar.las_csv("\r\n".join(rad(v, i, p, r) for v in range(3) for i, (p, r) in enumerate((("S", "Ja"), ("M", "Nej"), ("SD", "Frånvarande")))), "2025/26")
+    res = voteringar.berakna(rader, "2025/26")
+    assert res["antal_voteringar"] == 3 and res["personer"]["012345678902"]["Frånvarande"] == 3, res
+    assert voteringar.komplett(res)
+    res["antal_voteringar"] = 500
+    assert not voteringar.komplett(res)
+    print("Voteringsfilen läses rätt och avklippta data stoppas.")
+
+
+def test_statsrad() -> None:
+    sys.path.insert(0, str(ROOT / "pipeline"))
+    import build_site
+    p = {"from": "2022-09-26", "tom": "2026-09-28"}
+    k = lambda a, b, s: {"typ": "kammaruppdrag", "status": s, "from": a, "tom": b}  # noqa: E731
+    dep = {"typ": "Departement", "roll_kod": "Statsminister", "from": "2022-10-18", "tom": "2026-12-04"}
+    assert build_site.statsrad_i_perioden({"uppdrag": [k("2022-09-26", "2022-10-18", "Tjänstgörande"), k("2022-10-18", "2026-09-28", "Ledig"), dep]}, p) == "Statsminister"
+    assert build_site.statsrad_i_perioden({"uppdrag": [k("2022-09-26", "2026-09-28", "Tjänstgörande")]}, p) is None
+    print("Statsrådsperioder jämförs inte.")
 
 
 def test_kalender() -> None:
@@ -195,3 +224,5 @@ if __name__ == "__main__":
     test_sagt_och_gjort()
     test_kalender()
     test_riksmoten()
+    test_voteringsfil()
+    test_statsrad()

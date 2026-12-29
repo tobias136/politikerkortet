@@ -104,7 +104,7 @@ h2+.note{margin-top:14px}
 .ph a,.pe a,.rad a{display:block;width:fit-content}
 .ph a{font-weight:700;font-size:19px;color:var(--ink);line-height:1.2}
 .pair{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr));margin:20px 0}
-@media(max-width:640px){.pair{gap:12px}.pair .av{--s:44px!important}.pair .ph{align-items:flex-start;gap:10px}.pair .ph a,.pe a,.rad a{display:block;width:fit-content}
+@media(max-width:640px){.pair .pt{font-size:13px;gap:0}.pair .pt .sw{display:none}.pair{gap:12px}.pair .av{--s:44px!important}.pair .ph{align-items:flex-start;gap:10px}.pair .ph a,.pe a,.rad a{display:block;width:fit-content}
 .ph a{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{.menu,.cb,.foot,.fo,.b{display:none!important}}

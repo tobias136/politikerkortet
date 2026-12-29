@@ -1,8 +1,8 @@
 {
 const {D,byId,esc,norm,tal,pk,url,av,foKnapp,ritaFoljer,foljer,satt,nytt,jamfor,huvud,periodVal,lager,slug}=PK;
 const $=i=>document.getElementById(i),P=D.personer;
-const valdPer=D.perioder.find(p=>P.some(x=>(x.perioder?.[p]?.mojliga||0)>=100))||D.perioder[0];
-const mott=(p,per)=>!(p.statsrad&&per===D.perioder[0])&&p.perioder?.[per];
+const valdPer=PK.stdPer;
+const mott=(p,per)=>(p.statsrad&&per===D.perioder[0])?null:p.perioder?.[per];
 const kort=p=>{const per=mott(p,valdPer)?valdPer:D.perioder.find(x=>mott(p,x));if(!per)return p.position;const r=p.perioder[per];return `${tal(r.aktivitet)} insatser ${per}`};
 const rad=(p,extra)=>`<div class="rad">${av(p,56)}<div><a href="${url(p)}">${esc(p.namn)}</a><div class="fine pt ${pk(p.parti_kort)}"><span class="sw"></span><span>${esc(p.parti)}, ${kort(p)}</span></div>${extra||''}</div>${foKnapp(p)}</div>`;
 
@@ -32,12 +32,12 @@ ritaF();addEventListener('pk-foljer',ritaF);
 /* valkrets */
 {const vk=[...new Set(P.map(p=>p.valkrets).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'sv'));const n=v=>P.filter(p=>p.valkrets===v);const s=$('vk');
  s.innerHTML=vk.map(v=>`<option>${esc(v)}</option>`).join('');const sparad=lager.las('pk-valkrets',null);s.value=vk.includes(sparad)?sparad:[...vk].sort((a,b)=>n(b).length-n(a).length)[0];
- const rita=()=>{$('vk-l').innerHTML=n(s.value).map(p=>rad(p)).join('');ritaFoljer()};s.addEventListener('change',()=>{lager.spara('pk-valkrets',s.value);rita()});rita();
+ let alla=false;const rita=()=>{const l=n(s.value),v=alla?l:l.slice(0,8);$('vk-l').innerHTML=`<div class="vg">${v.map(p=>rad(p)).join('')}</div>`+(l.length>8?`<button type="button" class="b" id="vk-mer">${alla?'Visa färre':`Visa alla ${l.length}`}</button>`:'');$('vk-mer')?.addEventListener('click',()=>{alla=!alla;rita();$('vk-mer').focus()});ritaFoljer()};s.addEventListener('change',()=>{alla=false;lager.spara('pk-valkrets',s.value);rita()});rita();
  $('vk-alla').addEventListener('click',()=>{n(s.value).forEach(p=>{if(!foljer()[p.id])satt(p.id,true)})});}
 
 /* topplistor */
-{const T=[['anforanden','Flest anföranden'],['motioner','Flest motioner'],['narvaro','Högst närvaro vid voteringar']];
- const rita=per=>{$('topp-l').innerHTML=T.map(([k,t])=>{const m=PK.MATT.find(x=>x.k===k);const l=P.filter(p=>mott(p,per)&&p.perioder[per][k]!=null&&(k!=='narvaro'||p.perioder[per].mojliga>=18)).sort((a,b)=>b.perioder[per][k]-a.perioder[per][k]).slice(0,5);const max=k==='narvaro'?1:l[0]?.perioder[per][k]||1;
+{const T=[['anforanden','Flest anföranden'],['motioner','Flest motioner'],['narvaro','Högst närvaro vid voteringar'],['fragor','Flest skriftliga frågor']];
+ const rita=per=>{$('topp-l').innerHTML=T.filter(([k])=>P.some(p=>mott(p,per)?.[k]!=null)).slice(0,3).map(([k,t])=>{const m=PK.MATT.find(x=>x.k===k);const l=P.filter(p=>mott(p,per)&&p.perioder[per][k]!=null&&(k!=='narvaro'||p.perioder[per].mojliga>=18)).sort((a,b)=>b.perioder[per][k]-a.perioder[per][k]).slice(0,5);const max=k==='narvaro'?1:l[0]?.perioder[per][k]||1;
   return `<div><h3>${t}</h3><ol>${l.map(p=>`<li class="${pk(p.parti_kort)}"><span class="n"><a href="${url(p)}">${esc(p.namn)} (${esc(p.parti_kort)})</a><b class="num">${m.f(p.perioder[per])}</b></span><span class="bar"><i style="width:${p.perioder[per][k]/max*100}%"></i></span></li>`).join('')}</ol><a class="alla" href="politiker.html#sort-${k}">Se hela listan</a></div>`}).join('');
   const antal=P.filter(p=>mott(p,per)).length;$('topp-not').textContent=`Bland ${antal} ledamöter på sajten ${per}. Många motioner eller inlägg säger hur mycket någon lagt fram, inte hur bra det är. Frånvaro kan vara överenskommen mellan partierna.`};
  periodVal($('topp-per'),valdPer,rita);rita(valdPer);}

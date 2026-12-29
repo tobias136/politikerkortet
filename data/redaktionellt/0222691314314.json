@@ -178,18 +178,19 @@
   ],
   "arenden": [
     {
-      "datum": "2025-06-13",
+      "datum": "2025-06-05",
       "datum_text": "Juni 2025",
       "instans": "Konstitutionsutskottet",
-      "beteckning": "Betänkande 2024/25:KU20",
-      "typ": "ku_uttalande",
+      "beteckning": "Betänkande 2024/25:KU20, avsnitt 4.3",
+      "typ": "ku_brist",
       "amne": "Debattartikel om medborgarskap, skriven med två andra statsråd (DN 30 nov 2024)",
-      "beslut": "Utskottet fann att formuleringen ”riskerade att ge upphov till otydlighet om förhållandet till den nuvarande lagstiftningen”. Ingen kritik riktades mot artikeln.",
+      "beslut": "Utskottet fann att formuleringen ”riskerade att ge upphov till otydlighet om förhållandet till den nuvarande lagstiftningen”.",
       "kalla": [
         3,
-        4
+        4,
+        29
       ],
-      "kort": "Konstitutionsutskottet riktade ingen kritik men påpekade att en debattartikel kunde skapa otydlighet om gällande lag."
+      "kort": "Konstitutionsutskottet redovisar granskningen under rubriken Brister. En formulering riskerade att skapa otydlighet om gällande lag."
     },
     {
       "datum": "2023-06-01",
@@ -378,11 +379,12 @@
     },
     {
       "datum_text": "Juni 2025",
-      "nyhet": "Konstitutionsutskottets uttalande om debattartikel om medborgarskap",
+      "nyhet": "Konstitutionsutskottets granskning av debattartikel om medborgarskap",
       "utfall": "Avgjort ärende",
-      "skal": "Avgörande från konstitutionsutskottet. Uttalande utan kritik, vikt 0.",
+      "skal": "Avgörande från konstitutionsutskottet. Redovisas som brist, vikt 5. Samma bedömning gäller alla statsråd som skrev artikeln.",
       "kalla": [
-        3
+        3,
+        29
       ]
     },
     {
@@ -541,6 +543,10 @@
     {
       "titel": "Riksdagen: interpellation 2025/26:85 om statsministerbostaden",
       "url": "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/_hd1085/"
+    },
+    {
+      "titel": "Riksdagen: Konstitutionsutskottets granskning är klar (5 juni 2025)",
+      "url": "https://www.riksdagen.se/sv/aktuellt/aktuelltnotiser/2025/juni/5/kus-granskning-av-regeringen-ar-klar_cms7679da7a-56ce-43fc-8bc7-c64cbc42d329sv/"
     }
   ]
 }

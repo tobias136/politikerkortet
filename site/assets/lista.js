@@ -7,7 +7,7 @@ const add=(id,v,t=x=>x)=>$(id).insertAdjacentHTML('beforeend',v.map(x=>`<option 
 const namn=Object.fromEntries(P.map(p=>[p.parti_kort,p.parti]));
 add('parti',uniq(P.map(p=>p.parti_kort)),k=>`${namn[k]} (${k})`);add('valkrets',uniq(P.map(p=>p.valkrets)));add('utskott',uniq(P.flatMap(p=>p.utskott||[])));
 add('period',D.perioder,p=>p+(p===D.perioder[0]?' (pågår)':''));add('sort',['namn',...KOL.map(m=>m.k)],k=>k==='namn'?'Namn':KOL.find(m=>m.k===k).n);
-const STD={q:'',parti:'',valkrets:'',utskott:'',period:D.perioder.find(p=>P.some(x=>(x.perioder?.[p]?.mojliga||0)>=100))||D.perioder[0],sort:'namn',dir:1,bara:false};
+const STD={q:'',parti:'',valkrets:'',utskott:'',period:PK.stdPer,sort:'namn',dir:1,bara:false};
 let st={...STD,...lager.las('pk-lista',{})};
 /* länkar som politiker.html#parti-s och #sort-motioner */
 const h=location.hash.slice(1);if(h){const i=h.indexOf('-'),t=h.slice(0,i),v=h.slice(i+1);const o=['parti','valkrets','utskott'].includes(t)&&[...$(t).options].find(x=>x.value&&slug(x.value)===v);if(o)st={...STD,[t]:o.value};if(t==='sort'&&KOL.some(m=>m.k===v))st={...STD,sort:v,dir:-1}}

@@ -1,0 +1,153 @@
+{
+  "granskad": true,
+  "meta": {
+    "granskning_not": "Första genomgången gjordes den 29 december 2026 och är inte uttömmande.",
+    "kommentar_not": "Politikern har inte kontaktats. Före publicering ska hen få fem arbetsdagar att kommentera varje uppgift."
+  },
+  "person_tillagg": {
+    "rubrik": "Utrikesminister och partiledare för Kristdemokraterna",
+    "ingress_roll": "utrikesminister sedan december 2026 och partiledare för Kristdemokraterna sedan 2015"
+  },
+  "arenden": [
+    {
+      "datum": "2026-06-09",
+      "datum_text": "Juni 2026",
+      "instans": "Konstitutionsutskottet",
+      "beteckning": "Betänkande 2025/26:KU20, avsnitt 1.1",
+      "typ": "ku_uttalande",
+      "amne": "Obesvarade interpellationer vid ett kammarsammanträde",
+      "kort": "Konstitutionsutskottet påminde om att interpellationer bara i undantagsfall ska lämnas obesvarade.",
+      "beslut": "Två av fyra interpellationer besvarades inte, med hänvisning till hög arbetsbelastning. Utskottet invände inte mot den bedömningen men påminde om att statsråd bara i undantagsfall ska avstå från att svara, och att fördröjda svar ska undvikas så långt som möjligt.",
+      "kalla": [
+        0
+      ]
+    },
+    {
+      "datum": "2025-06-05",
+      "datum_text": "Juni 2025",
+      "instans": "Konstitutionsutskottet",
+      "beteckning": "Betänkande 2024/25:KU20, avsnitt 4.5",
+      "typ": "ku_brist",
+      "amne": "Inlägg i sociala medier om en ny lag",
+      "kort": "Konstitutionsutskottet redovisade en brist: en felaktig bildtext gjorde delar av informationen om lagen missvisande.",
+      "beslut": "”Genom publiceringen av den felaktiga bildtexten kom delar av informationen om den nya lagen att bli missvisande.” Bilden lades till av en medarbetare. Utskottet påpekade att statsrådet ansvarar för sina egna konton.",
+      "kalla": [
+        1,
+        2
+      ]
+    },
+    {
+      "datum": "2025-06-05",
+      "datum_text": "Juni 2025",
+      "instans": "Konstitutionsutskottet",
+      "beteckning": "Betänkande 2024/25:KU20, avsnitt 4.3",
+      "typ": "ku_brist",
+      "amne": "Debattartikel om medborgarskap, skriven med två andra statsråd (DN 30 nov 2024)",
+      "kort": "Konstitutionsutskottet redovisar granskningen under rubriken Brister. En formulering riskerade att skapa otydlighet om gällande lag.",
+      "beslut": "Utskottet fann att formuleringen ”riskerade att ge upphov till otydlighet om förhållandet till den nuvarande lagstiftningen”.",
+      "kalla": [
+        1,
+        2
+      ]
+    },
+    {
+      "datum": "2025-06-05",
+      "datum_text": "Juni 2025",
+      "instans": "Konstitutionsutskottet",
+      "beteckning": "Betänkande 2024/25:KU20, avsnitt 4.4",
+      "typ": "ku_uttalande",
+      "amne": "Uttalanden om Vattenfall och en vindkraftsinvestering",
+      "kort": "Konstitutionsutskottet påminde om försiktighet i uttalanden om statligt ägda bolag.",
+      "beslut": "”Formuleringar i uttalanden som i onödan riskerar att skada ett bolags trovärdighet och affärsmässighet bör undvikas.”",
+      "kalla": [
+        1
+      ]
+    },
+    {
+      "datum": "2023-06-01",
+      "datum_text": "Juni 2023",
+      "instans": "Konstitutionsutskottet",
+      "beteckning": "Betänkande 2022/23:KU20, avsnitt 3.2",
+      "typ": "ku_uttalande",
+      "amne": "Uttalande om ett järn- och stålprojekt",
+      "kort": "Konstitutionsutskottet påminde om återhållsamhet i uttalanden om fall som prövas av myndigheter.",
+      "beslut": "Utskottet påminde om vikten av återhållsamhet, men ansåg att uttalandet i sitt sammanhang inte kunde anses ta sikte på en möjlig kommande prövning.",
+      "kalla": [
+        3
+      ]
+    }
+  ],
+  "utan_anmarkning": [
+    {
+      "beteckning": "Betänkande 2025/26:KU20, avsnitt 4.10",
+      "text": "Uttalanden om Israel, som utskottet ansåg vara gjorda i rollen som partiledare. Granskningen gav inte anledning till något uttalande.",
+      "kalla": [
+        0
+      ]
+    },
+    {
+      "beteckning": "Betänkande 2023/24:KU20",
+      "text": "Uttalande om utsläppsberäkningar vid en pressträff i september 2023. Granskningen gav inte anledning till något uttalande.",
+      "kalla": [
+        4
+      ]
+    }
+  ],
+  "tidslinje": [],
+  "uppdrag": [],
+  "provningslogg": [
+    {
+      "datum_text": "Dec 2025",
+      "nyhet": "Anmälan till konstitutionsutskottet om uttalande om elnätsavgifter",
+      "utfall": "Avvaktar",
+      "skal": "Utfallet av anmälan är inte genomgånget.",
+      "kalla": [
+        5
+      ]
+    },
+    {
+      "datum_text": "Juni 2025",
+      "nyhet": "Konstitutionsutskottets granskning av ett inlägg i sociala medier",
+      "utfall": "Avgjort ärende",
+      "skal": "Avgörande från konstitutionsutskottet. Redovisas som brist, vikt 5.",
+      "kalla": [
+        2
+      ]
+    },
+    {
+      "datum_text": "Juni 2025",
+      "nyhet": "Konstitutionsutskottets granskning av debattartikel om medborgarskap",
+      "utfall": "Avgjort ärende",
+      "skal": "Avgörande från konstitutionsutskottet. Redovisas som brist, vikt 5. Samma bedömning gäller alla statsråd som skrev artikeln.",
+      "kalla": [
+        2
+      ]
+    }
+  ],
+  "kallor": [
+    {
+      "titel": "Riksdagen: Granskningsbetänkande 2025/26:KU20",
+      "url": "https://data.riksdagen.se/dokument/HD01KU20.html"
+    },
+    {
+      "titel": "Riksdagen: Granskningsbetänkande 2024/25:KU20",
+      "url": "https://data.riksdagen.se/dokument/HC01KU20.html"
+    },
+    {
+      "titel": "Riksdagen: Konstitutionsutskottets granskning är klar (5 juni 2025)",
+      "url": "https://www.riksdagen.se/sv/aktuellt/aktuelltnotiser/2025/juni/5/kus-granskning-av-regeringen-ar-klar_cms7679da7a-56ce-43fc-8bc7-c64cbc42d329sv/"
+    },
+    {
+      "titel": "Riksdagen: Granskningsbetänkande 2022/23:KU20",
+      "url": "https://data.riksdagen.se/dokument/HA01KU20.html"
+    },
+    {
+      "titel": "Riksdagen: Konstitutionsutskottets granskning är klar (30 maj 2024)",
+      "url": "https://www.riksdagen.se/sv/aktuellt/aktuelltnotiser/2024/maj/30/kus-granskning-av-regeringen-ar-klar_cms2a32e710-fba3-4878-a6c0-43a9f0007304sv/"
+    },
+    {
+      "titel": "Riksdagen: Anmälan 2025/26:33",
+      "url": "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/ku-anmalan/granskning-av-energi-och-naringsminister-ebba_hda1dnr746/"
+    }
+  ]
+}
